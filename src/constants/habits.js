@@ -21,6 +21,8 @@ export const HABITS = [
     iconBg: 'bg-[#F4C542] text-[#3F2A00]',
     checkBg: 'bg-[#559C2A] border-[#559C2A]',
     chartColor: '#F4C542',
+    image: '/images/habits/bangun_pagi.jpg',
+    animClass: 'anim-bangun',
     allowsPhoto: false,
     fields: [
       { name: 'jam', label: 'Jam Bangun', type: 'time', placeholder: '05:30', defaultValue: '05:30' },
@@ -44,6 +46,8 @@ export const HABITS = [
     iconBg: 'bg-[#559C2A] text-white',
     checkBg: 'bg-[#559C2A] border-[#559C2A]',
     chartColor: '#53A336',
+    image: '/images/habits/beribadah.jpg',
+    animClass: 'anim-ibadah',
     allowsPhoto: false,
     fields: [
       {
@@ -72,6 +76,8 @@ export const HABITS = [
     iconBg: 'bg-[#F27E7E] text-white',
     checkBg: 'bg-[#559C2A] border-[#559C2A]',
     chartColor: '#F27E7E',
+    image: '/images/habits/berolahraga.jpg',
+    animClass: 'anim-olahraga',
     allowsPhoto: false,
     fields: [
       {
@@ -106,6 +112,8 @@ export const HABITS = [
     iconBg: 'bg-[#86B832] text-white',
     checkBg: 'bg-[#559C2A] border-[#559C2A]',
     chartColor: '#86B832',
+    image: '/images/habits/makan_sehat.jpg',
+    animClass: 'anim-makan',
     allowsPhoto: false,
     fields: [
       {
@@ -134,6 +142,8 @@ export const HABITS = [
     iconBg: 'bg-[#56B4D3] text-white',
     checkBg: 'bg-[#559C2A] border-[#559C2A]',
     chartColor: '#56B4D3',
+    image: '/images/habits/gemar_belajar.jpg',
+    animClass: 'anim-belajar',
     allowsPhoto: true, // HANYA jurnal Gemar Belajar yang memiliki fitur upload foto
     fields: [
       {
@@ -162,6 +172,8 @@ export const HABITS = [
     iconBg: 'bg-[#9D72DE] text-white',
     checkBg: 'bg-[#559C2A] border-[#559C2A]',
     chartColor: '#9D72DE',
+    image: '/images/habits/bermasyarakat.jpg',
+    animClass: 'anim-sosial',
     allowsPhoto: false,
     fields: [
       {
@@ -190,6 +202,8 @@ export const HABITS = [
     iconBg: 'bg-[#6E78C9] text-white',
     checkBg: 'bg-[#559C2A] border-[#559C2A]',
     chartColor: '#6E78C9',
+    image: '/images/habits/tidur_cepat.jpg',
+    animClass: 'anim-tidur',
     allowsPhoto: false,
     fields: [
       { name: 'jam', label: 'Jam Tidur', type: 'time', placeholder: '21:00', defaultValue: '21:00' },

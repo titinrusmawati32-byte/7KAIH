@@ -280,13 +280,13 @@ export default function SiswaDashboard({
         </div>
       </div>
 
-      {/* Katalog 7 Kebiasaan Hari Ini (matching Phone #3 grid cards) */}
-      <div className="bg-white/90 rounded-[2rem] p-5 border border-[#D6E4C9] shadow-card space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base sm:text-lg font-black text-[#1E2E18] font-display">
+      {/* Katalog 7 Kebiasaan Hari Ini (Ilustrasi 3D Beranimasi + Kartu ke-8 Progres Ring) */}
+      <div className="bg-white/95 rounded-[2rem] p-5 sm:p-6 border border-[#D6E4C9] shadow-card space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg sm:text-xl font-black text-[#1E2E18] font-display">
             7 Kebiasaan Hari Ini
           </h2>
-          <div className="flex gap-1.5 overflow-x-auto pb-0.5">
+          <div className="flex flex-wrap gap-1.5">
             {[
               { id: 'all', label: 'Semua' },
               { id: 'done', label: 'Selesai' },
@@ -297,7 +297,7 @@ export default function SiswaDashboard({
                 key={chip.id}
                 type="button"
                 onClick={() => setFilterChip(chip.id)}
-                className={`px-3 py-1 rounded-full text-[11px] font-extrabold whitespace-nowrap transition-all cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap transition-all cursor-pointer ${
                   filterChip === chip.id
                     ? 'tab-pill-active'
                     : 'bg-[#F1F5EC] border border-[#DCE8D1] text-[#4E6145] hover:bg-[#E5EFE0]'
@@ -309,7 +309,7 @@ export default function SiswaDashboard({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {visibleHabits.map((h) => {
             const done = Boolean(todayJournal?.detail?.[h.key]?.done);
             return (
@@ -317,36 +317,73 @@ export default function SiswaDashboard({
                 key={h.key}
                 type="button"
                 onClick={() => onGoToJurnal(today)}
-                className={`text-left rounded-3xl p-3.5 border transition-all flex flex-col justify-between gap-3 cursor-pointer ${
+                className={`card-3d relative text-left rounded-[1.75rem] p-3.5 border-2 flex flex-col justify-between gap-3 cursor-pointer overflow-hidden ${
                   done
-                    ? `${h.bgClass} ${h.activeBorderClass} shadow-sm`
-                    : 'bg-[#FBFCF9] border-[#E0EAD6] hover:border-[#BFD4AE]'
+                    ? `${h.bgClass} ${h.activeBorderClass}`
+                    : 'bg-[#FBFCF9] border-[#DCE8D1]'
                 }`}
               >
-                <div className={`h-16 rounded-2xl ${h.tintBg} flex flex-col items-center justify-center relative`}>
-                  <div className={`${h.tintText}`}>
-                    <HabitIcon name={h.icon} className="w-7 h-7" />
-                  </div>
+                <div className={`relative h-40 rounded-2xl ${h.tintBg} overflow-hidden flex items-center justify-center`}>
+                  {h.image ? (
+                    <img
+                      src={h.image}
+                      alt={h.label}
+                      loading="lazy"
+                      className={`w-full h-full object-contain ${h.animClass} ${done ? '' : 'img-pending'}`}
+                    />
+                  ) : (
+                    <div className={h.tintText}>
+                      <HabitIcon name={h.icon} className="w-10 h-10" />
+                    </div>
+                  )}
+
+                  {/* Efek partikel ringan sesuai kebiasaan saat selesai */}
+                  {done && h.key === 'bangun_pagi' && (
+                    <span className="sun-halo absolute -top-2 -right-2 w-12 h-12 rounded-full bg-[#FFD95A]/45 blur-md pointer-events-none" />
+                  )}
+                  {done && h.key === 'beribadah' && (
+                    <>
+                      <span className="sparkle-1 absolute top-3 right-5 text-sm pointer-events-none">✨</span>
+                      <span className="sparkle-2 absolute top-9 left-4 text-xs pointer-events-none">⭐</span>
+                    </>
+                  )}
+                  {done && h.key === 'berolahraga' && (
+                    <span className="sparkle-3 absolute top-3 right-4 text-xs pointer-events-none">💨</span>
+                  )}
+                  {done && h.key === 'makan_sehat' && (
+                    <span className="sparkle-2 absolute top-3 right-4 text-xs pointer-events-none">🍃</span>
+                  )}
+                  {done && h.key === 'bermasyarakat' && (
+                    <span className="sparkle-3 absolute top-3 left-4 text-xs pointer-events-none">💚</span>
+                  )}
+                  {done && h.key === 'tidur_cepat' && (
+                    <>
+                      <span className="zzz-1 absolute top-5 right-5 text-xs font-black text-[#5865B5] pointer-events-none">Z</span>
+                      <span className="zzz-2 absolute top-9 right-8 text-[11px] font-black text-[#7B86CC] pointer-events-none">z</span>
+                    </>
+                  )}
+
                   {h.allowsPhoto && (
-                    <span className="absolute bottom-1.5 text-[10px] font-extrabold text-[#1A627C] bg-white/85 px-2 py-0.5 rounded-full">
-                      📷 Foto
+                    <span className="absolute bottom-2 left-1/2 -translate-x-1/2 text-[11px] font-extrabold text-[#1A627C] bg-white/92 border border-[#B9E0F0] px-2.5 py-0.5 rounded-full shadow-xs whitespace-nowrap">
+                      📷 Boleh Foto
                     </span>
                   )}
                 </div>
-                <div className="flex items-end justify-between gap-2">
+
+                <div className="flex items-end justify-between gap-2 px-0.5">
                   <div className="min-w-0">
-                    <p className="text-xs sm:text-sm font-black text-[#1E2E18] font-display leading-tight truncate">
+                    <p className="text-base font-black text-[#1E2E18] font-display leading-tight truncate">
                       {h.shortLabel}
                     </p>
-                    <p className="text-[11px] font-bold text-[#62755A] mt-0.5">
-                      {done ? `+${starsPerHabit} ⭐` : 'Belum diisi'}
+                    <p className={`text-xs font-bold mt-0.5 ${done ? 'text-[#4E8F25]' : 'text-[#73856A]'}`}>
+                      {done ? `+${starsPerHabit} ⭐ • Selesai` : 'Belum diisi'}
                     </p>
                   </div>
                   <span
-                    className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-colors ${
+                    className={`check-pop w-9 h-9 rounded-full flex items-center justify-center shrink-0 border shadow-sm ${
                       done
-                        ? 'bg-[#559C2A] text-white'
-                        : 'bg-[#EDF3E8] border border-[#CBDAC0] text-[#355227]'
+                        ? 'bg-[#559C2A] border-[#559C2A] text-white'
+                        : 'bg-[#EDF3E8] border-[#CBDAC0] text-[#355227]'
                     }`}
                   >
                     {done ? <Check className="w-4 h-4 stroke-[3]" /> : <Plus className="w-4 h-4 stroke-[2.5]" />}
@@ -355,6 +392,50 @@ export default function SiswaDashboard({
               </button>
             );
           })}
+
+          {/* Kartu ke-8: Ringkasan Progres Harian (menyeimbangkan grid 4x2) */}
+          {filterChip === 'all' && !query.trim() && (
+            <button
+              type="button"
+              onClick={() => onGoToJurnal(today)}
+              className="rounded-[1.75rem] p-5 border-2 border-[#D4E6C5] bg-gradient-to-br from-[#ECF5E4] via-[#F5FAEF] to-[#FFF9E6] flex flex-col items-center justify-center text-center gap-3 hover:border-[#8BBF68] transition-all cursor-pointer"
+            >
+              <div className="relative w-20 h-20 flex items-center justify-center">
+                <svg className="w-20 h-20 -rotate-90" viewBox="0 0 88 88">
+                  <circle cx="44" cy="44" r={ringRadius} fill="none" stroke="#DCE8D1" strokeWidth="8" />
+                  <circle
+                    cx="44"
+                    cy="44"
+                    r={ringRadius}
+                    fill="none"
+                    stroke="#539A2A"
+                    strokeWidth="8"
+                    strokeLinecap="round"
+                    strokeDasharray={ringCircumference}
+                    strokeDashoffset={ringOffset}
+                    style={{ transition: 'stroke-dashoffset 0.6s ease' }}
+                  />
+                </svg>
+                <span className="absolute text-base font-black text-[#1E2E18] font-display">
+                  {percentToday}%
+                </span>
+              </div>
+              <div>
+                <p className="text-base font-black text-[#1E2E18] font-display">
+                  {doneToday === 7 ? 'Hebat! 7/7 Penuh! 🎉' : `${doneToday} dari 7 Selesai`}
+                </p>
+                <p className="text-xs font-extrabold text-[#4E8F25] mt-1">
+                  {starsToday} / {maxDailyStars} Bintang ⭐
+                </p>
+                <p className="text-xs text-[#5E7254] mt-1 leading-snug">
+                  {doneToday === 7
+                    ? 'Kamu Anak Indonesia Hebat!'
+                    : 'Ketuk untuk melengkapi jurnal hari ini.'}
+                </p>
+              </div>
+            </button>
+          )}
+
           {visibleHabits.length === 0 && (
             <p className="col-span-full text-center text-xs text-[#6B7E62] py-6">
               Tidak ada kebiasaan yang cocok dengan filter ini.

@@ -36,7 +36,15 @@ export default function HabitCard({
 }) {
   const fileRef = useRef(null);
   const [compressing, setCompressing] = useState(false);
+  const [burstKey, setBurstKey] = useState(0);
   const isDone = Boolean(value?.done);
+
+  const handleToggleClick = () => {
+    if (!isDone) {
+      setBurstKey((k) => k + 1);
+    }
+    onToggle?.();
+  };
 
   const handleFile = async (e) => {
     const file = e.target.files?.[0];
@@ -59,24 +67,40 @@ export default function HabitCard({
 
   return (
     <div
-      className={`rounded-3xl border transition-all duration-200 overflow-hidden ${
+      className={`relative rounded-3xl border-2 transition-all duration-200 overflow-hidden ${
         isDone
           ? `${habit.bgClass} ${habit.activeBorderClass} shadow-card-hover`
           : 'bg-white/95 border-[#DCE8D1] shadow-card hover:border-[#BFD4AE]'
       }`}
     >
-      {/* Header / List Item row (matching Phone #6 of mockup) */}
+      {/* Partikel bintang "+2 ⭐" saat baru dicentang */}
+      {burstKey > 0 && isDone && (
+        <span key={burstKey} className="star-burst">
+          +{starsPerHabit} ⭐
+        </span>
+      )}
+
+      {/* Header / List Item row dengan thumbnail karakter 3D beranimasi */}
       <button
         type="button"
-        onClick={onToggle}
-        className="w-full p-4 sm:p-5 flex items-center gap-3.5 text-left cursor-pointer"
+        onClick={handleToggleClick}
+        className="w-full p-3.5 sm:p-4 flex items-center gap-3.5 text-left cursor-pointer"
       >
         <div
-          className={`w-13 h-13 rounded-2xl flex items-center justify-center shrink-0 transition-transform ${
-            isDone ? `${habit.iconBg} scale-105 shadow-md` : `${habit.tintBg} ${habit.tintText}`
-          }`}
+          className={`relative w-18 h-18 sm:w-20 sm:h-20 rounded-2xl ${habit.tintBg} flex items-center justify-center shrink-0 overflow-hidden border border-black/5`}
         >
-          <HabitIcon name={habit.icon} className="w-6 h-6" />
+          {habit.image ? (
+            <img
+              src={habit.image}
+              alt={habit.label}
+              loading="lazy"
+              className={`w-full h-full object-contain ${isDone ? habit.animClass : 'img-pending'}`}
+            />
+          ) : (
+            <div className={habit.tintText}>
+              <HabitIcon name={habit.icon} className="w-7 h-7" />
+            </div>
+          )}
         </div>
 
         <div className="flex-1 min-w-0">
