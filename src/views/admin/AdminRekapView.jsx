@@ -41,12 +41,12 @@ export default function AdminRekapView({ settings, kelas = [], users = [], journ
 
   return (
     <div className="space-y-5 animate-pop-in">
-      <div className="no-print bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-card flex flex-wrap items-center justify-between gap-3">
+      <div className="no-print bg-white/95 rounded-[2rem] p-5 sm:p-6 border border-[#D6E4C9] shadow-card flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-black text-slate-900 font-display">
-            Rekap & Export Sekolah
+          <h1 className="text-xl sm:text-2xl font-black text-[#1E2E18] font-display">
+            Rekap &amp; Export Sekolah
           </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-[#5D7054] mt-0.5">
             Gabungan capaian seluruh kelas periode {formatBulanID(monthISO)}.
           </p>
         </div>
@@ -55,34 +55,34 @@ export default function AdminRekapView({ settings, kelas = [], users = [], journ
             type="month"
             value={monthISO}
             onChange={(e) => setMonthISO(e.target.value)}
-            className="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold"
+            className="px-4 py-2.5 rounded-full border border-[#D4E3C7] bg-[#F8FAF5] text-xs font-bold"
           />
           <button
             type="button"
             onClick={() => handleExport('xlsx')}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#3A8455] hover:bg-[#2F6D45] text-white text-xs font-extrabold cursor-pointer"
           >
             <FileSpreadsheet className="w-4 h-4" /> Excel
           </button>
           <button
             type="button"
             onClick={() => handleExport('csv')}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-800 text-white text-xs font-extrabold cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#44573B] hover:bg-[#35462E] text-white text-xs font-extrabold cursor-pointer"
           >
             <FileText className="w-4 h-4" /> CSV
           </button>
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#4E8F25] hover:bg-[#3F781C] text-white text-xs font-extrabold shadow-md shadow-[#4E8F25]/25 cursor-pointer"
           >
             <Printer className="w-4 h-4" /> Cetak / PDF
           </button>
         </div>
       </div>
 
-      {/* Print Container */}
-      <div className="print-container bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-card">
+      {/* Print Container — crisp white A4 */}
+      <div className="print-container bg-white rounded-[2rem] p-6 sm:p-8 border border-[#D6E4C9] shadow-card">
         <div className="border-b-2 border-slate-800 pb-3 mb-5 flex flex-wrap justify-between gap-2">
           <div>
             <p className="text-[11px] font-bold uppercase text-slate-500">Laporan Rekapitulasi Sekolah</p>
@@ -94,7 +94,7 @@ export default function AdminRekapView({ settings, kelas = [], users = [], journ
             </p>
           </div>
           <div className="text-right text-xs">
-            <p className="font-extrabold text-sky-700">7 Kebiasaan Anak Indonesia Hebat</p>
+            <p className="font-extrabold text-[#3D771D]">7 Kebiasaan Anak Indonesia Hebat</p>
             <p>Bulan: <strong>{formatBulanID(monthISO)}</strong></p>
             <p>TA {settings?.tahun_ajaran} ({settings?.semester})</p>
           </div>
@@ -124,7 +124,7 @@ export default function AdminRekapView({ settings, kelas = [], users = [], journ
                   <td className="border border-slate-300 px-3 py-2 text-center">{c.total_entries}</td>
                   <td className="border border-slate-300 px-3 py-2 text-center">{c.total_parent_checked}</td>
                   <td className="border border-slate-300 px-3 py-2 text-center font-bold text-amber-700">{c.total_stars}</td>
-                  <td className="border border-slate-300 px-3 py-2 text-center font-extrabold text-sky-700">{c.avg_percent}%</td>
+                  <td className="border border-slate-300 px-3 py-2 text-center font-extrabold text-[#3D771D]">{c.avg_percent}%</td>
                 </tr>
               ))}
             </tbody>

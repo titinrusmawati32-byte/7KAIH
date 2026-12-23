@@ -231,16 +231,22 @@ export default function App() {
 
   if (bootLoading || !data.user) {
     return (
-      <div className="min-h-screen bg-[#F4F8FB] flex flex-col items-center justify-center gap-3 p-6">
-        <div className="w-14 h-14 rounded-3xl bg-sky-500 text-white flex items-center justify-center shadow-lg">
+      <div className="min-h-screen botanical-canvas flex flex-col items-center justify-center gap-3 p-6">
+        <div className="w-14 h-14 rounded-3xl bg-gradient-to-br from-[#6EB83D] to-[#44851D] text-white flex items-center justify-center shadow-lg">
           <Loader2 className="w-7 h-7 animate-spin" />
         </div>
-        <p className="text-sm font-extrabold text-slate-700 font-display">Memuat Jurnal 7 Kebiasaan...</p>
+        <p className="text-sm font-extrabold text-[#1E2E18] font-display">Memuat Jurnal 7 Kebiasaan...</p>
       </div>
     );
   }
 
   const navItems = NAV_BY_ROLE[data.user.role] || [];
+  const fabTabId =
+    data.user.role === 'siswa'
+      ? 'jurnal'
+      : data.user.role === 'guru'
+        ? 'pantau'
+        : 'siswa';
 
   const renderContent = () => {
     if (data.user.role === 'siswa') {
@@ -287,6 +293,7 @@ export default function App() {
                 setActiveTab('jurnal');
               }}
               onGoToBadges={() => setActiveTab('riwayat')}
+              onGoToRapor={() => setActiveTab('rapor')}
             />
           );
       }
@@ -399,6 +406,7 @@ export default function App() {
         schoolName={data.settings?.nama_sekolah}
         navItems={navItems}
         activeTab={activeTab}
+        fabTabId={fabTabId}
         onSelectTab={setActiveTab}
         onLogout={handleLogout}
         onRefresh={() => loadBootstrap(true)}

@@ -26,11 +26,11 @@ export default function GuruPantauView({
   onToast,
 }) {
   const [selectedDate, setSelectedDate] = useState(getLocalTodayISO());
-  const [filterStatus, setFilterStatus] = useState('all'); // all | filled | missing | parent_checked
+  const [filterStatus, setFilterStatus] = useState('all');
   const [search, setSearch] = useState('');
 
-  const [detailTarget, setDetailTarget] = useState(null); // { student, journal }
-  const [apreTarget, setApreTarget] = useState(null); // student
+  const [detailTarget, setDetailTarget] = useState(null);
+  const [apreTarget, setApreTarget] = useState(null);
   const [stiker, setStiker] = useState('hebat');
   const [catatan, setCatatan] = useState('');
   const [bonusPoin, setBonusPoin] = useState(2);
@@ -98,13 +98,13 @@ export default function GuruPantauView({
 
   return (
     <div className="space-y-5 animate-pop-in">
-      <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-card space-y-4">
+      <div className="bg-white/95 rounded-[2rem] p-5 sm:p-6 border border-[#D6E4C9] shadow-card space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-xl sm:text-2xl font-black text-slate-900 font-display">
-              Pantau Harian & Apresiasi Siswa
+            <h1 className="text-xl sm:text-2xl font-black text-[#1E2E18] font-display">
+              Pantau Harian &amp; Apresiasi Siswa
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+            <p className="text-xs sm:text-sm text-[#5D7054] mt-0.5">
               Cek keterisian jurnal, foto Gemar Belajar, status cek Orang Tua, lalu kirim stiker/catatan.
             </p>
           </div>
@@ -112,19 +112,19 @@ export default function GuruPantauView({
             type="date"
             value={selectedDate}
             onChange={(e) => setSelectedDate(e.target.value)}
-            className="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700"
+            className="px-4 py-2.5 rounded-full border border-[#D4E3C7] bg-[#F8FAF5] text-xs font-bold text-[#2F4326]"
           />
         </div>
 
         <div className="flex flex-wrap gap-2.5 items-center justify-between">
           <div className="relative flex-1 min-w-[200px] max-w-sm">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#75886B] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari nama atau NISN siswa..."
-              className="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold"
+              className="w-full pl-9 pr-4 py-2 rounded-full bg-[#F8FAF5] border border-[#D4E3C7] text-xs font-semibold focus:outline-none focus:border-[#559C2A]"
             />
           </div>
 
@@ -138,10 +138,10 @@ export default function GuruPantauView({
               <button
                 key={f.id}
                 onClick={() => setFilterStatus(f.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-colors cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all cursor-pointer ${
                   filterStatus === f.id
-                    ? 'bg-sky-500 text-white'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    ? 'tab-pill-active'
+                    : 'bg-[#F0F5EB] border border-[#DCE8D1] text-[#4E6145] hover:bg-[#E4EFE0]'
                 }`}
               >
                 {f.label}
@@ -158,49 +158,48 @@ export default function GuruPantauView({
           return (
             <div
               key={student.user_id}
-              className="bg-white rounded-3xl p-5 border border-slate-100 shadow-card flex flex-col gap-3"
+              className="bg-white/95 rounded-[2rem] p-5 border border-[#D6E4C9] shadow-card flex flex-col gap-3"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0 ${av.bg}`}>
+                  <div className={`w-12 h-12 rounded-full border-2 border-white shadow-sm flex items-center justify-center text-2xl shrink-0 ${av.bg}`}>
                     {av.emoji}
                   </div>
                   <div className="min-w-0">
-                    <h3 className="text-base font-black text-slate-900 font-display truncate">
+                    <h3 className="text-base font-black text-[#1E2E18] font-display truncate">
                       {student.nama_lengkap}
                     </h3>
-                    <p className="text-[11px] font-bold text-slate-500">
+                    <p className="text-[11px] font-bold text-[#617458]">
                       NISN: {student.username} • Total {totalStars} ⭐
                     </p>
                   </div>
                 </div>
                 {journal ? (
                   <span
-                    className={`shrink-0 px-2.5 py-1 rounded-full text-xs font-black ${
+                    className={`shrink-0 px-3 py-1 rounded-full text-xs font-black ${
                       journal.jml_selesai === 7
-                        ? 'bg-emerald-100 text-emerald-800'
-                        : 'bg-sky-100 text-sky-800'
+                        ? 'bg-[#E2F2DA] text-[#2F6A1A]'
+                        : 'bg-[#DDF0F9] text-[#1A627C]'
                     }`}
                   >
                     {journal.jml_selesai}/7
                   </span>
                 ) : (
-                  <span className="shrink-0 px-2.5 py-1 rounded-full text-xs font-black bg-rose-100 text-rose-700">
+                  <span className="shrink-0 px-3 py-1 rounded-full text-xs font-black bg-[#FCEAE6] text-[#A23E31]">
                     Belum Isi
                   </span>
                 )}
               </div>
 
-              {/* Indikator ringkas 7 kebiasaan */}
-              <div className="grid grid-cols-7 gap-1">
+              <div className="grid grid-cols-7 gap-1.5">
                 {HABITS.map((h) => {
                   const done = Boolean(journal?.detail?.[h.key]?.done);
                   return (
                     <div
                       key={h.key}
                       title={`${h.label}: ${done ? 'Selesai' : 'Belum'}`}
-                      className={`py-1.5 rounded-lg text-center text-[9px] font-extrabold ${
-                        done ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-400'
+                      className={`py-1.5 rounded-xl text-center text-[10px] font-extrabold ${
+                        done ? 'bg-[#559C2A] text-white' : 'bg-[#EFF3EB] text-[#8D9C85]'
                       }`}
                     >
                       {h.number}
@@ -211,34 +210,34 @@ export default function GuruPantauView({
 
               <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
                 {journal?.checked_by_parent ? (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EDF7E7] text-[#356818] border border-[#C6E2B7]">
                     <HeartHandshake className="w-3.5 h-3.5" /> Sudah Dicek Orang Tua
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F1F4EE] text-[#75856E]">
                     Belum Dicek Orang Tua
                   </span>
                 )}
                 {journal?.foto_belajar_url && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#E6F4FA] text-[#1A627C] border border-[#C3E2EE]">
                     <Camera className="w-3.5 h-3.5" /> Ada Foto Belajar
                   </span>
                 )}
               </div>
 
-              <div className="flex gap-2 pt-2 border-t border-slate-100">
+              <div className="flex gap-2 pt-2 border-t border-[#EBF2E4]">
                 <button
                   type="button"
                   disabled={!journal}
                   onClick={() => journal && setDetailTarget({ student, journal })}
-                  className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold disabled:opacity-45 cursor-pointer"
+                  className="flex-1 py-2.5 rounded-full bg-[#EEF4E8] hover:bg-[#E1ECDA] text-[#364D2C] text-xs font-extrabold disabled:opacity-45 cursor-pointer"
                 >
-                  Lihat Detail & Foto
+                  Lihat Detail &amp; Foto
                 </button>
                 <button
                   type="button"
                   onClick={() => openApresiasi(student)}
-                  className="flex-1 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-amber-950 text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="flex-1 py-2.5 rounded-full bg-[#F4C542] hover:bg-[#E8B830] text-[#3E2A00] text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <MessageCircleHeart className="w-3.5 h-3.5" /> Beri Apresiasi
                 </button>
@@ -247,13 +246,13 @@ export default function GuruPantauView({
           );
         })}
         {rows.length === 0 && (
-          <div className="md:col-span-2 bg-white rounded-3xl p-8 text-center text-sm text-slate-400 border border-slate-100">
+          <div className="md:col-span-2 bg-white/95 rounded-[2rem] p-8 text-center text-sm text-[#7A8B71] border border-[#D6E4C9]">
             Tidak ada siswa yang sesuai dengan filter.
           </div>
         )}
       </div>
 
-      {/* Modal Detail Jurnal Siswa */}
+      {/* Modal Detail Jurnal */}
       <Modal
         open={Boolean(detailTarget)}
         onClose={() => setDetailTarget(null)}
@@ -272,21 +271,21 @@ export default function GuruPantauView({
                 <div
                   key={h.key}
                   className={`p-3 rounded-2xl border flex items-start gap-3 ${
-                    done ? `${h.bgClass} ${h.borderClass}` : 'bg-slate-50 border-slate-200 opacity-60'
+                    done ? `${h.bgClass} ${h.borderClass}` : 'bg-[#F6F8F3] border-[#E1E8DB] opacity-60'
                   }`}
                 >
-                  <CheckCircle2 className={`w-5 h-5 shrink-0 mt-0.5 ${done ? 'text-emerald-600' : 'text-slate-300'}`} />
+                  <CheckCircle2 className={`w-5 h-5 shrink-0 mt-0.5 ${done ? 'text-[#4E8F25]' : 'text-[#BAC5B4]'}`} />
                   <div>
-                    <p className="text-sm font-extrabold text-slate-800">{h.label}</p>
-                    <p className="text-xs text-slate-600">{done ? detailText || 'Selesai' : 'Belum dilakukan'}</p>
+                    <p className="text-sm font-extrabold text-[#1E2E18]">{h.label}</p>
+                    <p className="text-xs text-[#54664B]">{done ? detailText || 'Selesai' : 'Belum dilakukan'}</p>
                   </div>
                 </div>
               );
             })}
 
             {detailTarget.journal.foto_belajar_url && (
-              <div className="p-3 rounded-2xl bg-sky-50 border border-sky-200">
-                <p className="text-xs font-extrabold text-sky-800 mb-2 flex items-center gap-1.5">
+              <div className="p-3 rounded-2xl bg-[#EEF8FC] border border-[#B9E0F0]">
+                <p className="text-xs font-extrabold text-[#1A627C] mb-2 flex items-center gap-1.5">
                   <Camera className="w-4 h-4" /> Bukti Foto Gemar Belajar
                 </p>
                 <img
@@ -297,12 +296,12 @@ export default function GuruPantauView({
               </div>
             )}
 
-            <div className={`p-3 rounded-2xl border ${detailTarget.journal.checked_by_parent ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-200'}`}>
-              <p className="text-xs font-extrabold text-slate-800">
+            <div className={`p-3 rounded-2xl border ${detailTarget.journal.checked_by_parent ? 'bg-[#EDF7E7] border-[#9DCB80]' : 'bg-[#F6F8F3] border-[#E1E8DB]'}`}>
+              <p className="text-xs font-extrabold text-[#1E2E18]">
                 Status Orang Tua: {detailTarget.journal.checked_by_parent ? 'Sudah Dicek ✓' : 'Belum Dicek'}
               </p>
               {detailTarget.journal.parent_note && (
-                <p className="text-xs text-slate-600 mt-1">Catatan: "{detailTarget.journal.parent_note}"</p>
+                <p className="text-xs text-[#4C6242] mt-1">Catatan: "{detailTarget.journal.parent_note}"</p>
               )}
             </div>
           </div>
@@ -318,15 +317,15 @@ export default function GuruPantauView({
       >
         <form onSubmit={handleSubmitApresiasi} className="space-y-4">
           <div>
-            <label className="block text-xs font-extrabold text-slate-700 mb-2">Pilih Stiker</label>
+            <label className="block text-xs font-extrabold text-[#2F4426] mb-2">Pilih Stiker</label>
             <div className="flex flex-wrap gap-2">
               {STICKERS.map((s) => (
                 <button
                   key={s.id}
                   type="button"
                   onClick={() => setStiker(s.id)}
-                  className={`px-3 py-2 rounded-xl border-2 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer transition-all ${
-                    stiker === s.id ? `${s.color} scale-105 shadow-sm` : 'bg-white border-slate-200 text-slate-600'
+                  className={`px-3 py-2 rounded-full border-2 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer transition-all ${
+                    stiker === s.id ? `${s.color} scale-105 shadow-sm` : 'bg-white border-[#DCE8D1] text-[#53684B]'
                   }`}
                 >
                   <span>{s.emoji}</span> {s.label}
@@ -336,7 +335,7 @@ export default function GuruPantauView({
           </div>
 
           <div>
-            <label className="block text-xs font-extrabold text-slate-700 mb-1.5">Bonus Bintang</label>
+            <label className="block text-xs font-extrabold text-[#2F4426] mb-1.5">Bonus Bintang</label>
             <div className="flex items-center gap-2">
               <input
                 type="number"
@@ -344,23 +343,23 @@ export default function GuruPantauView({
                 max={20}
                 value={bonusPoin}
                 onChange={(e) => setBonusPoin(e.target.value)}
-                className="w-24 px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold"
+                className="w-24 px-3.5 py-2 rounded-2xl border border-[#D4E3C7] bg-white text-sm font-bold"
               />
-              <span className="text-xs font-bold text-amber-600 flex items-center gap-1">
-                <Star className="w-4 h-4 fill-amber-500" /> Bintang tambahan (0–20)
+              <span className="text-xs font-bold text-[#9E6E05] flex items-center gap-1">
+                <Star className="w-4 h-4 fill-[#F4C542]" /> Bintang tambahan (0–20)
               </span>
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-extrabold text-slate-700 mb-1.5">Catatan Apresiasi</label>
+            <label className="block text-xs font-extrabold text-[#2F4426] mb-1.5">Catatan Apresiasi</label>
             <textarea
               rows={3}
               required
               value={catatan}
               onChange={(e) => setCatatan(e.target.value)}
               placeholder="Contoh: Hebat! Tetap semangat bangun pagi dan rajin belajar ya."
-              className="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"
+              className="w-full px-3.5 py-2.5 rounded-2xl border border-[#D4E3C7] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#559C2A]/30"
             />
           </div>
 
@@ -368,14 +367,14 @@ export default function GuruPantauView({
             <button
               type="button"
               onClick={() => setApreTarget(null)}
-              className="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-extrabold cursor-pointer"
+              className="px-4 py-2.5 rounded-full bg-[#EEF4E8] text-[#425938] text-xs font-extrabold cursor-pointer"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={savingApre}
-              className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+              className="px-5 py-2.5 rounded-full bg-[#4E8F25] hover:bg-[#3F781C] text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
             >
               {savingApre ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
               Kirim Apresiasi

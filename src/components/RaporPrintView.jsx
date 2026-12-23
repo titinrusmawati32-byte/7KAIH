@@ -39,7 +39,7 @@ export default function RaporPrintView({
           {settings?.logo_url ? (
             <img src={settings.logo_url} alt="Logo" className="w-14 h-14 object-contain" />
           ) : (
-            <div className="w-12 h-12 rounded-2xl bg-sky-600 text-white flex items-center justify-center font-black text-xl shrink-0">
+            <div className="w-12 h-12 rounded-2xl bg-[#4E8F25] text-white flex items-center justify-center font-black text-xl shrink-0">
               7K
             </div>
           )}
@@ -56,7 +56,7 @@ export default function RaporPrintView({
           </div>
         </div>
         <div className="text-right shrink-0">
-          <p className="text-xs font-extrabold uppercase text-sky-700">7 Kebiasaan Anak Indonesia Hebat</p>
+          <p className="text-xs font-extrabold uppercase text-[#3D771D]">7 Kebiasaan Anak Indonesia Hebat</p>
           <p className="text-xs text-slate-600 mt-0.5">Bulan: <strong>{formatBulanID(monthISO)}</strong></p>
           <p className="text-[11px] text-slate-500">TA {settings?.tahun_ajaran || '-'} ({settings?.semester || '-'})</p>
         </div>

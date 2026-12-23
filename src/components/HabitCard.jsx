@@ -8,6 +8,7 @@ import {
   Users,
   Moon,
   Check,
+  Plus,
   Star,
   Camera,
   Trash2,
@@ -58,70 +59,74 @@ export default function HabitCard({
 
   return (
     <div
-      className={`rounded-3xl border-2 transition-all duration-200 overflow-hidden ${
+      className={`rounded-3xl border transition-all duration-200 overflow-hidden ${
         isDone
           ? `${habit.bgClass} ${habit.activeBorderClass} shadow-card-hover`
-          : 'bg-white border-slate-200/80 shadow-card hover:border-slate-300'
+          : 'bg-white/95 border-[#DCE8D1] shadow-card hover:border-[#BFD4AE]'
       }`}
     >
-      {/* Header / Toggle area */}
+      {/* Header / List Item row (matching Phone #6 of mockup) */}
       <button
         type="button"
         onClick={onToggle}
-        className="w-full p-4 sm:p-5 flex items-start sm:items-center gap-3.5 text-left cursor-pointer"
+        className="w-full p-4 sm:p-5 flex items-center gap-3.5 text-left cursor-pointer"
       >
         <div
-          className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 transition-transform ${
-            isDone ? `${habit.iconBg} scale-105 shadow-md` : 'bg-slate-100 text-slate-500'
+          className={`w-13 h-13 rounded-2xl flex items-center justify-center shrink-0 transition-transform ${
+            isDone ? `${habit.iconBg} scale-105 shadow-md` : `${habit.tintBg} ${habit.tintText}`
           }`}
         >
           <HabitIcon name={habit.icon} className="w-6 h-6" />
         </div>
 
         <div className="flex-1 min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
-              Kebiasaan {habit.number}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#7A8C72]">
+              No. {habit.number}
             </span>
             <span
               className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold ${
-                isDone ? 'bg-amber-400/90 text-amber-950' : 'bg-slate-100 text-slate-500'
+                isDone ? 'bg-[#FFF3C4] text-[#7D5700]' : 'bg-[#F0F4EB] text-[#607357]'
               }`}
             >
-              <Star className={`w-3 h-3 ${isDone ? 'fill-amber-950' : ''}`} />
-              +{starsPerHabit} Bintang
+              <Star className={`w-3 h-3 ${isDone ? 'fill-[#E6B325] text-[#C8960F]' : ''}`} />
+              +{starsPerHabit} ⭐
             </span>
             {habit.allowsPhoto && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-700">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#DDF0F9] text-[#1A627C]">
                 <Camera className="w-3 h-3" /> Boleh Foto
               </span>
             )}
           </div>
-          <h3 className={`text-base sm:text-lg font-extrabold font-display mt-0.5 ${isDone ? 'text-slate-900' : 'text-slate-800'}`}>
+          <h3 className="text-base sm:text-lg font-black font-display mt-0.5 text-[#1E2E18] leading-snug">
             {habit.label}
           </h3>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5 leading-snug">{habit.description}</p>
+          <p className="text-xs sm:text-sm text-[#5F7255] mt-0.5 leading-snug line-clamp-2">
+            {habit.description}
+          </p>
         </div>
 
         <div
-          className={`w-9 h-9 rounded-2xl border-2 flex items-center justify-center shrink-0 transition-all ${
-            isDone ? `${habit.checkBg} text-white scale-105` : 'bg-white border-slate-300 text-transparent'
+          className={`w-10 h-10 rounded-full border flex items-center justify-center shrink-0 transition-all ${
+            isDone
+              ? 'bg-[#559C2A] border-[#559C2A] text-white shadow-md shadow-[#559C2A]/35 scale-105'
+              : 'bg-[#EEF3EA] border-[#CBDAC0] text-[#355227]'
           }`}
         >
-          <Check className="w-5 h-5 stroke-[3]" />
+          {isDone ? <Check className="w-5 h-5 stroke-[3]" /> : <Plus className="w-5 h-5 stroke-[2.5]" />}
         </div>
       </button>
 
       {/* Form detail singkat saat dicentang */}
       {isDone && (
-        <div className="px-4 sm:px-5 pb-5 pt-1 border-t border-black/5 space-y-3.5 animate-pop-in">
+        <div className="px-4 sm:px-5 pb-5 pt-3 border-t border-black/5 space-y-3.5 animate-pop-in">
           <div className={`grid gap-3 ${habit.fields.length > 1 ? 'sm:grid-cols-3' : 'grid-cols-1'}`}>
             {habit.fields.map((field) => (
               <div
                 key={field.name}
                 className={habit.fields.length > 1 && field.name === 'jenis' ? 'sm:col-span-2' : ''}
               >
-                <label className="block text-xs font-extrabold text-slate-700 mb-1.5">
+                <label className="block text-xs font-extrabold text-[#2E4225] mb-1.5">
                   {field.label}
                 </label>
                 {field.type === 'textarea' ? (
@@ -130,7 +135,7 @@ export default function HabitCard({
                     value={value?.[field.name] || ''}
                     onChange={(e) => onFieldChange(field.name, e.target.value)}
                     placeholder={field.placeholder}
-                    className="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:border-sky-400 resize-none"
+                    className="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-[#D4E3C7] text-sm text-[#1E2E18] placeholder:text-[#8E9F86] focus:outline-none focus:ring-2 focus:ring-[#559C2A]/30 focus:border-[#559C2A] resize-none"
                   />
                 ) : (
                   <input
@@ -140,7 +145,7 @@ export default function HabitCard({
                     placeholder={field.placeholder}
                     min={field.type === 'number' ? 1 : undefined}
                     max={field.type === 'number' ? 300 : undefined}
-                    className="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:border-sky-400"
+                    className="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-[#D4E3C7] text-sm text-[#1E2E18] placeholder:text-[#8E9F86] focus:outline-none focus:ring-2 focus:ring-[#559C2A]/30 focus:border-[#559C2A]"
                   />
                 )}
               </div>
@@ -149,14 +154,14 @@ export default function HabitCard({
 
           {/* Bukti foto — HANYA untuk Gemar Belajar */}
           {habit.allowsPhoto && (
-            <div className="bg-white/90 border border-sky-200 rounded-2xl p-3.5">
+            <div className="bg-white/95 border border-[#B9E0F0] rounded-2xl p-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <div>
-                  <p className="text-xs font-extrabold text-sky-800 flex items-center gap-1.5">
+                  <p className="text-xs font-extrabold text-[#1A627C] flex items-center gap-1.5">
                     <Camera className="w-4 h-4" /> Bukti Foto Gemar Belajar (Opsional)
                   </p>
-                  <p className="text-[11px] text-slate-500 mt-0.5">
-                    Otomatis dikompres agar hemat kuota & penyimpanan sekolah.
+                  <p className="text-[11px] text-[#5B727D] mt-0.5">
+                    Otomatis dikompres agar hemat kuota &amp; penyimpanan Drive sekolah.
                   </p>
                 </div>
                 <input
@@ -170,7 +175,7 @@ export default function HabitCard({
                   type="button"
                   disabled={compressing}
                   onClick={() => fileRef.current?.click()}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#3A9EC2] hover:bg-[#2F89AA] text-white text-xs font-extrabold transition-colors cursor-pointer disabled:opacity-60"
                 >
                   {compressing ? (
                     <>
@@ -185,16 +190,16 @@ export default function HabitCard({
               </div>
 
               {photoPreviewUrl && (
-                <div className="relative mt-2.5 inline-block group">
+                <div className="relative mt-2.5 inline-block">
                   <img
                     src={photoPreviewUrl}
                     alt="Bukti foto belajar"
-                    className="max-h-52 rounded-xl border border-sky-200 object-cover shadow-sm"
+                    className="max-h-52 rounded-2xl border border-[#C6E4F0] object-cover shadow-sm"
                   />
                   <button
                     type="button"
                     onClick={onPhotoRemove}
-                    className="absolute top-2 right-2 p-2 rounded-xl bg-rose-600/90 hover:bg-rose-700 text-white shadow-md transition-colors cursor-pointer"
+                    className="absolute top-2 right-2 p-2 rounded-full bg-[#C9483B] hover:bg-[#AF382C] text-white shadow-md transition-colors cursor-pointer"
                     title="Hapus foto"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
