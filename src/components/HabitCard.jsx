@@ -94,7 +94,7 @@ export default function HabitCard({
               src={habit.image}
               alt={habit.label}
               loading="lazy"
-              className={`w-full h-full object-contain ${isDone ? habit.animClass : 'img-pending'}`}
+              className={`w-full h-full object-cover object-top ${isDone ? habit.animClass : 'img-pending'}`}
             />
           ) : (
             <div className={habit.tintText}>

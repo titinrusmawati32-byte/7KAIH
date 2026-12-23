@@ -23,6 +23,7 @@ import {
   getLocalTodayISO,
 } from '../../constants/habits';
 import { HabitIcon } from '../../components/HabitCard';
+import HabitStoryModal from '../../components/HabitStoryModal';
 
 export default function SiswaDashboard({
   user,
@@ -35,6 +36,7 @@ export default function SiswaDashboard({
 }) {
   const [filterChip, setFilterChip] = useState('all'); // all | done | pending | photo
   const [query, setQuery] = useState('');
+  const [storyHabit, setStoryHabit] = useState(null);
 
   const today = getLocalTodayISO();
   const todayJournal = journals.find((j) => j.tanggal === today);
@@ -309,27 +311,27 @@ export default function SiswaDashboard({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {visibleHabits.map((h) => {
             const done = Boolean(todayJournal?.detail?.[h.key]?.done);
             return (
               <button
                 key={h.key}
                 type="button"
-                onClick={() => onGoToJurnal(today)}
-                className={`card-3d relative text-left rounded-[1.75rem] p-3.5 border-2 flex flex-col justify-between gap-3 cursor-pointer overflow-hidden ${
+                onClick={() => setStoryHabit(h)}
+                className={`card-3d relative text-left rounded-[1.75rem] p-2.5 sm:p-3.5 border-2 flex flex-col justify-between gap-2.5 sm:gap-3 cursor-pointer overflow-hidden ${
                   done
                     ? `${h.bgClass} ${h.activeBorderClass}`
                     : 'bg-[#FBFCF9] border-[#DCE8D1]'
                 }`}
               >
-                <div className={`relative h-40 rounded-2xl ${h.tintBg} overflow-hidden flex items-center justify-center`}>
+                <div className={`relative h-32 sm:h-40 rounded-2xl ${h.tintBg} overflow-hidden flex items-center justify-center`}>
                   {h.image ? (
                     <img
                       src={h.image}
                       alt={h.label}
                       loading="lazy"
-                      className={`w-full h-full object-contain ${h.animClass} ${done ? '' : 'img-pending'}`}
+                      className={`w-full h-full object-cover object-top ${h.animClass} ${done ? '' : 'img-pending'}`}
                     />
                   ) : (
                     <div className={h.tintText}>
@@ -471,6 +473,17 @@ export default function SiswaDashboard({
           </div>
         </div>
       )}
+
+      {/* Modal Cerita Animasi 3D + Audio Narasi saat kartu kebiasaan diklik */}
+      <HabitStoryModal
+        habit={storyHabit}
+        starsPerHabit={starsPerHabit}
+        onClose={() => setStoryHabit(null)}
+        onProceed={() => {
+          setStoryHabit(null);
+          onGoToJurnal(today);
+        }}
+      />
     </div>
   );
 }
