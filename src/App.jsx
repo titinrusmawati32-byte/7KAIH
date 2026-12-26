@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import {
   Home,
   BookOpenCheck,
@@ -12,36 +12,39 @@ import {
   Settings,
   School,
   Users,
-  Loader2,
 } from 'lucide-react';
 import {
   apiRequest,
+  clearCachedBootstrap,
   clearSession,
+  getCachedBootstrap,
   getSavedSession,
   resetPreviewDB,
   saveSession,
+  setCachedBootstrap,
 } from './services/api';
 import { getLocalTodayISO } from './constants/habits';
 import LoginView from './components/LoginView';
 import AppShell from './components/AppShell';
 import Toast from './components/Toast';
+import PosterLoadingScreen from './components/PosterLoadingScreen';
 
-import SiswaDashboard from './views/siswa/SiswaDashboard';
-import JurnalFormView from './views/siswa/JurnalFormView';
-import RiwayatBadgeView from './views/siswa/RiwayatBadgeView';
-import SiswaRaporView from './views/siswa/SiswaRaporView';
-import SiswaProfilView from './views/siswa/SiswaProfilView';
+const SiswaDashboard = lazy(() => import('./views/siswa/SiswaDashboard'));
+const JurnalFormView = lazy(() => import('./views/siswa/JurnalFormView'));
+const RiwayatBadgeView = lazy(() => import('./views/siswa/RiwayatBadgeView'));
+const SiswaRaporView = lazy(() => import('./views/siswa/SiswaRaporView'));
+const SiswaProfilView = lazy(() => import('./views/siswa/SiswaProfilView'));
 
-import GuruDashboard from './views/guru/GuruDashboard';
-import GuruPantauView from './views/guru/GuruPantauView';
-import GuruRekapView from './views/guru/GuruRekapView';
-import GuruExportView from './views/guru/GuruExportView';
+const GuruDashboard = lazy(() => import('./views/guru/GuruDashboard'));
+const GuruPantauView = lazy(() => import('./views/guru/GuruPantauView'));
+const GuruRekapView = lazy(() => import('./views/guru/GuruRekapView'));
+const GuruExportView = lazy(() => import('./views/guru/GuruExportView'));
 
-import AdminDashboard from './views/admin/AdminDashboard';
-import AdminPengaturanView from './views/admin/AdminPengaturanView';
-import AdminKelasGuruView from './views/admin/AdminKelasGuruView';
-import AdminSiswaView from './views/admin/AdminSiswaView';
-import AdminRekapView from './views/admin/AdminRekapView';
+const AdminDashboard = lazy(() => import('./views/admin/AdminDashboard'));
+const AdminPengaturanView = lazy(() => import('./views/admin/AdminPengaturanView'));
+const AdminKelasGuruView = lazy(() => import('./views/admin/AdminKelasGuruView'));
+const AdminSiswaView = lazy(() => import('./views/admin/AdminSiswaView'));
+const AdminRekapView = lazy(() => import('./views/admin/AdminRekapView'));
 
 const NAV_BY_ROLE = {
   siswa: [
@@ -68,20 +71,23 @@ const NAV_BY_ROLE = {
 
 export default function App() {
   const [session, setSession] = useState(() => getSavedSession());
-  const [publicSchoolName, setPublicSchoolName] = useState('');
-  const [bootLoading, setBootLoading] = useState(Boolean(getSavedSession()));
+  const initialCache = getCachedBootstrap(session?.user?.user_id);
+  const [publicSchoolName, setPublicSchoolName] = useState(initialCache?.settings?.nama_sekolah || '');
+  const [bootLoading, setBootLoading] = useState(Boolean(session && !initialCache));
   const [refreshing, setRefreshing] = useState(false);
 
-  const [data, setData] = useState({
-    user: null,
-    settings: null,
-    kelas: [],
-    users: [],
-    students: [],
-    journals: [],
-    apresiasi: [],
-    waliKelas: '',
-  });
+  const [data, setData] = useState(
+    initialCache || {
+      user: null,
+      settings: null,
+      kelas: [],
+      users: [],
+      students: [],
+      journals: [],
+      apresiasi: [],
+      waliKelas: '',
+    }
+  );
 
   const [activeTab, setActiveTab] = useState('beranda');
   const [jurnalInitialDate, setJurnalInitialDate] = useState(getLocalTodayISO());
@@ -102,8 +108,7 @@ export default function App() {
     else setBootLoading(true);
     try {
       const res = await apiRequest('getBootstrap');
-      setData((prev) => ({
-        ...prev,
+      const nextData = {
         user: res.user,
         settings: res.settings,
         kelas: res.kelas || [],
@@ -112,7 +117,11 @@ export default function App() {
         journals: res.journals || [],
         apresiasi: res.apresiasi || [],
         waliKelas: res.waliKelas || '',
-      }));
+      };
+      setData(nextData);
+      if (res.user?.user_id) {
+        setCachedBootstrap(res.user.user_id, nextData);
+      }
       if (res.settings?.nama_sekolah) setPublicSchoolName(res.settings.nama_sekolah);
       setActiveTab((prev) => {
         const nav = NAV_BY_ROLE[res.user.role] || [];
@@ -121,6 +130,7 @@ export default function App() {
     } catch (err) {
       showToast(err.message || 'Sesi berakhir. Silakan login ulang.', 'error');
       clearSession();
+      clearCachedBootstrap();
       setSession(null);
     } finally {
       setBootLoading(false);
@@ -128,7 +138,7 @@ export default function App() {
     }
   }, [showToast]);
 
-  // Ambil nama sekolah saat halaman login terbuka
+  // Ambil nama sekolah saat halaman login terbuka; jika sudah login gunakan cache dulu + sinkron di latar belakang
   useEffect(() => {
     if (!session) {
       apiRequest('getPublicSettings')
@@ -138,8 +148,15 @@ export default function App() {
         .catch(() => {});
       return;
     }
-    loadBootstrap(false);
-  }, [session?.token, loadBootstrap]);
+    const cached = getCachedBootstrap(session?.user?.user_id);
+    if (cached) {
+      setData(cached);
+      setBootLoading(false);
+      loadBootstrap(true);
+    } else {
+      loadBootstrap(false);
+    }
+  }, [session?.token, session?.user?.user_id, loadBootstrap]);
 
   const handleLogin = async (username, password) => {
     const res = await apiRequest('login', { username, password });
@@ -159,28 +176,53 @@ export default function App() {
       // abaikan error logout jaringan
     }
     clearSession();
+    clearCachedBootstrap();
     setSession(null);
     setData({ user: null, settings: null, kelas: [], users: [], students: [], journals: [], apresiasi: [], waliKelas: '' });
   };
 
-  // Actions
+  // Actions dengan update cache lokal agar terasa instan
   const handleSaveJournal = async (payload) => {
-    await apiRequest('saveJournal', payload);
-    await loadBootstrap(true);
+    const res = await apiRequest('saveJournal', payload);
+    if (res?.journal) {
+      setData((prev) => {
+        const filtered = (prev.journals || []).filter((j) => j.tanggal !== res.journal.tanggal);
+        const next = {
+          ...prev,
+          journals: [res.journal, ...filtered].sort((a, b) => b.tanggal.localeCompare(a.tanggal)),
+        };
+        if (prev.user?.user_id) setCachedBootstrap(prev.user.user_id, next);
+        return next;
+      });
+    } else {
+      await loadBootstrap(true);
+    }
   };
 
   const handleUpdateProfile = async (payload) => {
     const res = await apiRequest('updateProfile', payload);
     if (res?.user) {
-      setData((prev) => ({ ...prev, user: res.user }));
+      setData((prev) => {
+        const next = { ...prev, user: res.user };
+        if (res.user?.user_id) setCachedBootstrap(res.user.user_id, next);
+        return next;
+      });
       const cur = getSavedSession();
       if (cur) saveSession({ ...cur, user: res.user });
     }
   };
 
   const handleSaveApresiasi = async (payload) => {
-    await apiRequest('saveApresiasi', payload);
-    await loadBootstrap(true);
+    const res = await apiRequest('saveApresiasi', payload);
+    if (res?.apresiasi) {
+      setData((prev) => {
+        const next = { ...prev, apresiasi: [res.apresiasi, ...(prev.apresiasi || [])] };
+        if (prev.user?.user_id) setCachedBootstrap(prev.user.user_id, next);
+        return next;
+      });
+    } else {
+      await loadBootstrap(true);
+    }
   };
 
   const handleSaveSettings = async (payload) => {
@@ -230,14 +272,7 @@ export default function App() {
   }
 
   if (bootLoading || !data.user) {
-    return (
-      <div className="min-h-screen botanical-canvas flex flex-col items-center justify-center gap-3 p-6">
-        <div className="w-14 h-14 rounded-3xl bg-gradient-to-br from-[#6EB83D] to-[#44851D] text-white flex items-center justify-center shadow-lg">
-          <Loader2 className="w-7 h-7 animate-spin" />
-        </div>
-        <p className="text-sm font-extrabold text-[#1E2E18] font-display">Memuat Jurnal 7 Kebiasaan...</p>
-      </div>
-    );
+    return <PosterLoadingScreen message="Menyiapkan Jurnal 7 Kebiasaan..." />;
   }
 
   const navItems = NAV_BY_ROLE[data.user.role] || [];
@@ -412,7 +447,9 @@ export default function App() {
         onRefresh={() => loadBootstrap(true)}
         refreshing={refreshing}
       >
-        {renderContent()}
+        <Suspense fallback={<PosterLoadingScreen compact message="Membuka halaman..." />}>
+          {renderContent()}
+        </Suspense>
       </AppShell>
       <Toast toast={toast} onClose={() => setToast(null)} />
     </>

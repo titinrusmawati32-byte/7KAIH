@@ -8,10 +8,43 @@ import {
 
 const PREVIEW_DB_KEY = 'jurnal_7kaih_preview_db_v1';
 const SESSION_KEY = 'jurnal_7kaih_session_v1';
+const BOOT_CACHE_KEY = 'jurnal_7kaih_boot_cache_v1';
 
 /* ------------------------------------------------------------------ */
-/*  Session helpers                                                    */
+/*  Session & Stale-While-Revalidate Cache helpers                     */
 /* ------------------------------------------------------------------ */
+export function getCachedBootstrap(userId) {
+  if (!userId) return null;
+  try {
+    const raw = localStorage.getItem(BOOT_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed?.userId !== userId || !parsed?.data) return null;
+    return parsed.data;
+  } catch {
+    return null;
+  }
+}
+
+export function setCachedBootstrap(userId, data) {
+  if (!userId || !data) return;
+  try {
+    localStorage.setItem(
+      BOOT_CACHE_KEY,
+      JSON.stringify({ userId, savedAt: Date.now(), data })
+    );
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+export function clearCachedBootstrap() {
+  try {
+    localStorage.removeItem(BOOT_CACHE_KEY);
+  } catch {
+    // ignore
+  }
+}
 export function getSavedSession() {
   try {
     const raw = localStorage.getItem(SESSION_KEY);

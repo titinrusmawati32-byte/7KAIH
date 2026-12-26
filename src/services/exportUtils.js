@@ -1,10 +1,13 @@
-import * as XLSX from 'xlsx';
 import { HABITS, getDaysInMonth, formatBulanID } from '../constants/habits';
+
+async function getXLSX() {
+  return import('xlsx');
+}
 
 /**
  * Export rekap bulanan siswa (per kelas) ke file Excel (.xlsx) atau CSV (.csv) di sisi browser.
  */
-export function exportMonthlyClassReport({
+export async function exportMonthlyClassReport({
   kelasName,
   monthISO,
   students = [],
@@ -13,6 +16,7 @@ export function exportMonthlyClassReport({
   format = 'xlsx',
   schoolName = '',
 }) {
+  const XLSX = await getXLSX();
   const days = getDaysInMonth(monthISO);
   const journalMap = new Map();
   for (const j of journals) {
@@ -99,7 +103,8 @@ export function exportMonthlyClassReport({
   XLSX.writeFile(wb, `${fileBase}.xlsx`);
 }
 
-export function exportSchoolSummaryReport({ monthISO, schoolName, classSummaries = [], format = 'xlsx' }) {
+export async function exportSchoolSummaryReport({ monthISO, schoolName, classSummaries = [], format = 'xlsx' }) {
+  const XLSX = await getXLSX();
   const rows = classSummaries.map((c, idx) => ({
     No: idx + 1,
     Kelas: c.nama_kelas,
@@ -130,7 +135,8 @@ export function exportSchoolSummaryReport({ monthISO, schoolName, classSummaries
   XLSX.writeFile(wb, `${fileBase}.xlsx`);
 }
 
-export function downloadStudentImportTemplate() {
+export async function downloadStudentImportTemplate() {
+  const XLSX = await getXLSX();
   const rows = [
     { username: '1010', nama_lengkap: 'Ahmad Fajar', kelas: '4A', pin: '1234', avatar: 'rocket' },
     { username: '1011', nama_lengkap: 'Nadia Putri', kelas: '4A', pin: '1234', avatar: 'star' },
@@ -141,7 +147,8 @@ export function downloadStudentImportTemplate() {
   XLSX.writeFile(wb, 'Template_Import_Siswa_7KAIH.xlsx');
 }
 
-export function parseStudentImportFile(file) {
+export async function parseStudentImportFile(file) {
+  const XLSX = await getXLSX();
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error('Gagal membaca file.'));

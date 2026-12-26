@@ -195,9 +195,41 @@
 
 @media (prefers-reduced-motion: reduce) {
   .anim-bangun, .anim-ibadah, .anim-olahraga, .anim-makan, .anim-belajar, .anim-sosial, .anim-tidur,
-  .sparkle-1, .sparkle-2, .sparkle-3, .zzz-1, .zzz-2, .sun-halo, .animate-float-slow {
+  .sparkle-1, .sparkle-2, .sparkle-3, .zzz-1, .zzz-2, .sun-halo, .animate-float-slow,
+  .animate-poster-breathe, .poster-sheen, .progress-striped {
     animation: none !important;
   }
+}
+
+/* Animasi Poster Loading Screen */
+@keyframes posterBreathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.025); }
+}
+@keyframes posterSheen {
+  0% { transform: translateX(-120%) skewX(-18deg); opacity: 0; }
+  35% { opacity: 0.28; }
+  70% { opacity: 0.28; }
+  100% { transform: translateX(180%) skewX(-18deg); opacity: 0; }
+}
+@keyframes stripeMove {
+  from { background-position: 0 0; }
+  to { background-position: 28px 0; }
+}
+.animate-poster-breathe {
+  animation: posterBreathe 4.2s ease-in-out infinite;
+}
+.poster-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+  animation: posterSheen 2.8s ease-in-out infinite;
+}
+.progress-striped {
+  background-size: 28px 28px;
+  animation: stripeMove 0.9s linear infinite;
 }
 
 /* Aturan cetak PDF Rapor / Buku Jurnal Bulanan A4 (tetap putih bersih) */
