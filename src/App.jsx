@@ -380,12 +380,14 @@ export default function App() {
 
   if (bootLoading || !data.user) {
     return (
-      <PosterLoadingScreen
-        progress={loadingState.progress || 55}
-        message={loadingState.message || 'Menyiapkan Jurnal 7 Kebiasaan...'}
-        user={session?.user}
-        schoolName={publicSchoolName || 'SD Negeri Harapan Nusantara'}
-      />
+      <div className="min-h-[100dvh] botanical-canvas flex flex-col items-center justify-center gap-3 p-6">
+        <div className="w-14 h-14 rounded-3xl bg-gradient-to-br from-[#6EB83D] to-[#44851D] flex items-center justify-center shadow-lg">
+          <span className="w-6 h-6 rounded-full border-3 border-white border-t-transparent animate-spin" />
+        </div>
+        <p className="text-sm font-extrabold text-[#1E2E18] font-display">
+          Menyegarkan data jurnal...
+        </p>
+      </div>
     );
   }
 
@@ -548,6 +550,13 @@ export default function App() {
     }
   };
 
+  const fabLabel =
+    data.user.role === 'siswa'
+      ? 'Jurnal'
+      : data.user.role === 'guru'
+        ? 'Pantau'
+        : 'Siswa';
+
   return (
     <>
       <AppShell
@@ -556,6 +565,7 @@ export default function App() {
         navItems={navItems}
         activeTab={activeTab}
         fabTabId={fabTabId}
+        fabLabel={fabLabel}
         onSelectTab={setActiveTab}
         onLogout={handleLogout}
         onRefresh={() => loadBootstrap(true)}
@@ -563,14 +573,12 @@ export default function App() {
       >
         <Suspense
           fallback={
-            <PosterLoadingScreen
-              compact
-              progress={88}
-              message="Membuka halaman..."
-              user={data.user}
-              schoolName={data.settings?.nama_sekolah || publicSchoolName}
-              tahunAjaran={data.settings?.tahun_ajaran}
-            />
+            <div className="min-h-[55dvh] flex flex-col items-center justify-center gap-3 p-6">
+              <div className="w-11 h-11 rounded-2xl bg-[#E8F2DF] border border-[#CFE1BE] flex items-center justify-center">
+                <span className="w-5 h-5 rounded-full border-2 border-[#4E8F25] border-t-transparent animate-spin" />
+              </div>
+              <p className="text-xs font-extrabold text-[#4E6444]">Membuka halaman...</p>
+            </div>
           }
         >
           {renderContent()}

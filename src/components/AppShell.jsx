@@ -9,6 +9,7 @@ export default function AppShell({
   navItems = [],
   activeTab,
   fabTabId,
+  fabLabel = 'Aksi',
   onSelectTab,
   onLogout,
   onRefresh,
@@ -23,14 +24,13 @@ export default function AppShell({
     admin: { label: 'Admin / Kepala Sekolah', cls: 'bg-[#ECE3FA] text-[#533880]' },
   }[user?.role] || { label: user?.role, cls: 'bg-[#EEF2EB] text-[#4C5F44]' };
 
-  // Susun item mobile bottom nav secara simetris (2 kiri + tombol hijau '+' tengah + 2 kanan)
+  // Susun item mobile bottom nav secara simetris (2 kiri + '+' tengah + 2 kanan)
   const nonFabItems = navItems.filter((item) => item.id !== fabTabId);
-  const mobileSource = nonFabItems.length >= 4 ? nonFabItems : navItems;
-  const leftMobile = mobileSource.slice(0, 2);
-  const rightMobile = mobileSource.slice(2, 4);
+  const leftMobile = nonFabItems.slice(0, 2);
+  const rightMobile = nonFabItems.slice(2, 4);
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row botanical-canvas">
+    <div className="min-h-[100dvh] flex flex-col md:flex-row botanical-canvas overflow-x-hidden">
       {/* Desktop Botanical Sidebar */}
       <aside className="no-print hidden md:flex md:flex-col md:w-64 lg:w-72 bg-white/95 border-r border-[#DCE8D1] shrink-0 sticky top-0 h-screen">
         <div className="p-5 border-b border-[#E7EFE0]">
@@ -148,8 +148,8 @@ export default function AppShell({
         </main>
       </div>
 
-      {/* Mobile Floating Bottom Navigation Bar with Central Green '+' FAB */}
-      <nav className="no-print md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#DCE8D1] px-2 pt-1.5 pb-2 flex items-end justify-around shadow-[0_-8px_24px_rgba(34,54,24,0.08)]">
+      {/* Mobile Floating Bottom Navigation Bar (Grid 5 Kolom Simetris) */}
+      <nav className="no-print md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#DCE8D1] px-1 pt-1.5 pb-[max(0.55rem,env(safe-area-inset-bottom))] grid grid-cols-5 items-end text-center shadow-[0_-8px_24px_rgba(34,54,24,0.08)]">
         {leftMobile.map((item) => {
           const Icon = item.icon;
           const active = activeTab === item.id;
@@ -157,12 +157,12 @@ export default function AppShell({
             <button
               key={item.id}
               onClick={() => onSelectTab(item.id)}
-              className={`flex flex-col items-center justify-center gap-0.5 px-2 py-1 rounded-2xl min-w-[58px] transition-all cursor-pointer ${
+              className={`flex flex-col items-center justify-center gap-0.5 py-1 rounded-2xl transition-all cursor-pointer ${
                 active ? 'text-[#4E8F25]' : 'text-[#7D8C75]'
               }`}
             >
               <Icon className={`w-5 h-5 ${active ? 'stroke-[2.5]' : ''}`} />
-              <span className="text-[10px] font-extrabold leading-tight truncate max-w-[66px]">
+              <span className="text-[10px] font-extrabold leading-tight truncate max-w-[60px]">
                 {item.shortLabel || item.label}
               </span>
             </button>
@@ -170,16 +170,25 @@ export default function AppShell({
         })}
 
         {/* Central Elevated '+' Button */}
-        {fabTabId && (
+        {fabTabId ? (
           <button
             onClick={() => onSelectTab(fabTabId)}
-            aria-label="Aksi Utama"
-            className={`-mt-6 w-14 h-14 rounded-full fab-green border-4 border-white text-white flex items-center justify-center transition-transform active:scale-95 cursor-pointer ${
-              activeTab === fabTabId ? 'ring-4 ring-[#559C2A]/25' : ''
-            }`}
+            aria-label={fabLabel}
+            className="flex flex-col items-center justify-center cursor-pointer group"
           >
-            <Plus className="w-7 h-7 stroke-[2.8]" />
+            <span
+              className={`-mt-6 w-13 h-13 rounded-full fab-green border-4 border-white text-white flex items-center justify-center transition-transform active:scale-95 ${
+                activeTab === fabTabId ? 'ring-4 ring-[#559C2A]/25' : ''
+              }`}
+            >
+              <Plus className="w-6 h-6 stroke-[2.8]" />
+            </span>
+            <span className={`text-[10px] font-extrabold leading-tight mt-0.5 ${activeTab === fabTabId ? 'text-[#4E8F25]' : 'text-[#5A7050]'}`}>
+              {fabLabel}
+            </span>
           </button>
+        ) : (
+          <div />
         )}
 
         {rightMobile.map((item) => {
@@ -189,17 +198,29 @@ export default function AppShell({
             <button
               key={item.id}
               onClick={() => onSelectTab(item.id)}
-              className={`flex flex-col items-center justify-center gap-0.5 px-2 py-1 rounded-2xl min-w-[58px] transition-all cursor-pointer ${
+              className={`flex flex-col items-center justify-center gap-0.5 py-1 rounded-2xl transition-all cursor-pointer ${
                 active ? 'text-[#4E8F25]' : 'text-[#7D8C75]'
               }`}
             >
               <Icon className={`w-5 h-5 ${active ? 'stroke-[2.5]' : ''}`} />
-              <span className="text-[10px] font-extrabold leading-tight truncate max-w-[66px]">
+              <span className="text-[10px] font-extrabold leading-tight truncate max-w-[60px]">
                 {item.shortLabel || item.label}
               </span>
             </button>
           );
         })}
+
+        {/* Slot ke-5 untuk peran dengan 4 menu (Guru) agar tombol '+' tetap tepat di tengah */}
+        {rightMobile.length < 2 && (
+          <button
+            onClick={onRefresh}
+            disabled={refreshing}
+            className="flex flex-col items-center justify-center gap-0.5 py-1 rounded-2xl text-[#7D8C75] cursor-pointer disabled:opacity-60"
+          >
+            <RefreshCw className={`w-5 h-5 ${refreshing ? 'animate-spin' : ''}`} />
+            <span className="text-[10px] font-extrabold leading-tight">Segar</span>
+          </button>
+        )}
       </nav>
     </div>
   );

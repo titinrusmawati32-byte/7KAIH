@@ -41,7 +41,7 @@ export default function PosterLoadingScreen({
   const circ = 2 * Math.PI * radius;
   const offset = circ * (1 - pct / 100);
 
-  const displayName = user?.nama_lengkap || user?.username || '';
+  const displayName = user?.nama_lengkap || (user?.username ? `Akun: ${user.username}` : '');
   const classLabel =
     user?.role === 'siswa'
       ? `Kelas ${user?.nama_kelas || '-'}`
@@ -54,8 +54,8 @@ export default function PosterLoadingScreen({
   return (
     <div
       className={`${
-        compact ? 'min-h-[75vh] rounded-[2rem]' : 'min-h-screen'
-      } relative overflow-hidden flex flex-col justify-between p-4 sm:p-8 select-none text-slate-100`}
+        compact ? 'min-h-[75dvh] rounded-[2rem]' : 'min-h-[100dvh]'
+      } relative overflow-hidden flex flex-col justify-between px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-8 select-none text-slate-100`}
       style={{
         background:
           'radial-gradient(circle at 20% 18%, rgba(37, 99, 235, 0.28), transparent 44%), radial-gradient(circle at 80% 80%, rgba(6, 182, 212, 0.22), transparent 46%), radial-gradient(circle at 50% 48%, rgba(16, 185, 129, 0.12), transparent 55%), linear-gradient(160deg, #091024 0%, #071226 52%, #050D1A 100%)',

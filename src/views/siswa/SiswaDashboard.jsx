@@ -183,7 +183,7 @@ export default function SiswaDashboard({
             Lihat Semua
           </button>
         </div>
-        <div className="grid grid-cols-4 gap-2.5 sm:gap-3.5">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5">
           <div className="rounded-3xl bg-[#ECF5E4] border border-[#D4E6C5] p-3 sm:p-4 text-center shadow-xs">
             <div className="w-9 h-9 mx-auto rounded-2xl bg-white/80 flex items-center justify-center mb-1.5">
               <Star className="w-4 h-4 text-[#D49C16] fill-[#F4C542]" />
@@ -235,7 +235,7 @@ export default function SiswaDashboard({
         <h2 className="text-sm sm:text-base font-black text-[#1E2E18] font-display mb-2.5">
           Akses Cepat
         </h2>
-        <div className="grid grid-cols-4 gap-2.5 sm:gap-3.5">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5">
           <button
             type="button"
             onClick={() => onGoToJurnal(today)}

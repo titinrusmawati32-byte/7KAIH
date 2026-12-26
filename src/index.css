@@ -196,7 +196,8 @@
 @media (prefers-reduced-motion: reduce) {
   .anim-bangun, .anim-ibadah, .anim-olahraga, .anim-makan, .anim-belajar, .anim-sosial, .anim-tidur,
   .sparkle-1, .sparkle-2, .sparkle-3, .zzz-1, .zzz-2, .sun-halo, .animate-float-slow,
-  .animate-poster-breathe, .poster-sheen, .progress-striped {
+  .animate-poster-breathe, .poster-sheen, .poster-sheen::after, .progress-striped,
+  .login-sky-canvas, .login-orb-drift, .login-float-a, .login-float-b, .login-cta-shiny::after {
     animation: none !important;
   }
 }
@@ -230,6 +231,55 @@
 .progress-striped {
   background-size: 28px 28px;
   animation: stripeMove 0.9s linear infinite;
+}
+
+/* Animasi Halaman Login Sky Glow */
+@keyframes loginSkyGradient {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+@keyframes loginOrbDrift {
+  0%, 100% { transform: translate(0px, 0px) scale(1); }
+  50% { transform: translate(18px, -16px) scale(1.06); }
+}
+@keyframes loginFloatBadge {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes loginCtaSweep {
+  0% { transform: translateX(-150%) skewX(-18deg); }
+  45%, 100% { transform: translateX(240%) skewX(-18deg); }
+}
+.login-sky-canvas {
+  background:
+    radial-gradient(circle at 12% 16%, rgba(254, 240, 138, 0.72) 0%, rgba(254, 240, 138, 0) 38%),
+    radial-gradient(circle at 86% 18%, rgba(56, 189, 248, 0.42) 0%, rgba(56, 189, 248, 0) 44%),
+    radial-gradient(circle at 75% 88%, rgba(52, 211, 153, 0.36) 0%, rgba(52, 211, 153, 0) 46%),
+    linear-gradient(135deg, #0b74cc 0%, #2aa8f4 36%, #9be0ff 70%, #d4f5e9 100%);
+  background-size: 130% 130%;
+  animation: loginSkyGradient 18s ease-in-out infinite;
+}
+.login-orb-drift {
+  animation: loginOrbDrift 11s ease-in-out infinite;
+}
+.login-float-a {
+  animation: loginFloatBadge 4.4s ease-in-out infinite;
+}
+.login-float-b {
+  animation: loginFloatBadge 5.2s ease-in-out 0.8s infinite;
+}
+.login-cta-shiny {
+  position: relative;
+  overflow: hidden;
+}
+.login-cta-shiny::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+  animation: loginCtaSweep 3.4s ease-in-out infinite;
+  pointer-events: none;
 }
 
 /* Aturan cetak PDF Rapor / Buku Jurnal Bulanan A4 (tetap putih bersih) */

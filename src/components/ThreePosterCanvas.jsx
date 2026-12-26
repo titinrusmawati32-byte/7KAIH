@@ -187,8 +187,11 @@ export default function ThreePosterCanvas({ posterUrl = '/images/loading-poster.
       const updateCameraDistance = (w, h) => {
         const aspect = w / Math.max(1, h);
         camera.aspect = aspect;
-        // Pada HP potret, mundurkan kamera sedikit agar poster 16:9 utuh kiri-kanan
-        camera.position.set(0, 0.08, aspect < 0.85 ? 7.6 : aspect < 1.2 ? 6.1 : 5.1);
+        // Hitung jarak Z dinamis dari FOV horizontal agar poster 16:9 utuh kiri-kanan di HP potret
+        const halfFovV = THREE.MathUtils.degToRad(42 / 2);
+        const posterTotalW = 3.36;
+        const minZForWidth = (posterTotalW / 2) / (Math.tan(halfFovV) * Math.max(0.38, aspect) * 0.84);
+        camera.position.set(0, 0.08, Math.max(5.2, minZForWidth));
         camera.updateProjectionMatrix();
       };
       updateCameraDistance(width, height);
@@ -213,9 +216,9 @@ export default function ThreePosterCanvas({ posterUrl = '/images/loading-poster.
       pointB.position.set(-2.2, -1.0, 2.0);
       scene.add(pointB);
 
-      // 3D Poster Group (diposisikan sedikit ke atas agar memberi ruang info & progress bar di bawah)
+      // 3D Poster Group (diposisikan ke atas agar memberi jarak bersih di atas kotak sapaan)
       const posterGroup = new THREE.Group();
-      const basePosterY = width / Math.max(1, height) < 0.85 ? 0.52 : 0.42;
+      const basePosterY = width / Math.max(1, height) < 0.85 ? 0.62 : 0.48;
       posterGroup.position.y = basePosterY;
       scene.add(posterGroup);
 
@@ -352,9 +355,9 @@ export default function ThreePosterCanvas({ posterUrl = '/images/loading-poster.
       const particles = new THREE.Points(particleGeo, particleMat);
       scene.add(particles);
 
-      // Garis orbit transparan & glowing spheres
+      // Garis orbit transparan & glowing spheres (di belakang poster agar tidak memotong wajah)
       const orbitGroup = new THREE.Group();
-      orbitGroup.position.y = basePosterY;
+      orbitGroup.position.set(0, basePosterY, -0.65);
       scene.add(orbitGroup);
 
       const ringGeo1 = new THREE.TorusGeometry(2.45, 0.008, 12, 96);
