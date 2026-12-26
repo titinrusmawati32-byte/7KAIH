@@ -197,8 +197,9 @@
   .anim-bangun, .anim-ibadah, .anim-olahraga, .anim-makan, .anim-belajar, .anim-sosial, .anim-tidur,
   .sparkle-1, .sparkle-2, .sparkle-3, .zzz-1, .zzz-2, .sun-halo, .animate-float-slow,
   .animate-poster-breathe, .poster-sheen, .poster-sheen::after, .progress-striped,
-  .login-sky-canvas, .login-orb-drift, .login-float-a, .login-float-b, .login-cta-shiny::after {
+  .login-halo-a, .login-halo-b, .login-enter-banner, .login-enter-card, .login-enter-pill, .login-cta-shiny::after {
     animation: none !important;
+    transition: none !important;
   }
 }
 
@@ -233,40 +234,86 @@
   animation: stripeMove 0.9s linear infinite;
 }
 
-/* Animasi Halaman Login Sky Glow */
-@keyframes loginSkyGradient {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
+/* Animasi Halaman Login Sky Glow (100% GPU-Composited, Tanpa Repaint) */
+@keyframes loginHaloFloatA {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(24px, 14px, 0) scale(1.04); }
 }
-@keyframes loginOrbDrift {
-  0%, 100% { transform: translate(0px, 0px) scale(1); }
-  50% { transform: translate(18px, -16px) scale(1.06); }
+@keyframes loginHaloFloatB {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-20px, -16px, 0) scale(1.05); }
 }
-@keyframes loginFloatBadge {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-6px); }
+@keyframes loginEnterSlideUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.988);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
 }
-@keyframes loginCtaSweep {
-  0% { transform: translateX(-150%) skewX(-18deg); }
-  45%, 100% { transform: translateX(240%) skewX(-18deg); }
+@keyframes loginEnterPill {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+@keyframes loginErrorReveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
 }
 .login-sky-canvas {
   background:
     radial-gradient(circle at 12% 16%, rgba(254, 240, 138, 0.72) 0%, rgba(254, 240, 138, 0) 38%),
     radial-gradient(circle at 86% 18%, rgba(56, 189, 248, 0.42) 0%, rgba(56, 189, 248, 0) 44%),
     radial-gradient(circle at 75% 88%, rgba(52, 211, 153, 0.36) 0%, rgba(52, 211, 153, 0) 46%),
-    linear-gradient(135deg, #0b74cc 0%, #2aa8f4 36%, #9be0ff 70%, #d4f5e9 100%);
-  background-size: 130% 130%;
-  animation: loginSkyGradient 18s ease-in-out infinite;
+    linear-gradient(135deg, #0b74cc 0%, #2aa8f4 38%, #9be0ff 72%, #d4f5e9 100%);
 }
-.login-orb-drift {
-  animation: loginOrbDrift 11s ease-in-out infinite;
+.login-halo-a {
+  background: radial-gradient(circle, rgba(254, 240, 138, 0.42) 0%, rgba(254, 240, 138, 0.14) 42%, transparent 72%);
+  will-change: transform;
+  animation: loginHaloFloatA 20s ease-in-out infinite;
 }
-.login-float-a {
-  animation: loginFloatBadge 4.4s ease-in-out infinite;
+.login-halo-b {
+  background: radial-gradient(circle, rgba(110, 231, 183, 0.38) 0%, rgba(56, 189, 248, 0.14) 44%, transparent 72%);
+  will-change: transform;
+  animation: loginHaloFloatB 24s ease-in-out infinite;
 }
-.login-float-b {
-  animation: loginFloatBadge 5.2s ease-in-out 0.8s infinite;
+.login-enter-banner {
+  animation: loginEnterSlideUp 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.login-enter-card {
+  animation: loginEnterSlideUp 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+}
+.login-enter-pill {
+  animation: loginEnterPill 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.login-error-reveal {
+  animation: loginErrorReveal 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.login-banner-tilt {
+  transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(var(--bs, 1));
+  will-change: transform;
+}
+.login-banner-glare {
+  opacity: var(--go, 0);
+  background: radial-gradient(
+    circle at var(--gx, 50%) var(--gy, 50%),
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0) 56%
+  );
+  transition: opacity 0.28s ease-out;
 }
 .login-cta-shiny {
   position: relative;
@@ -276,10 +323,14 @@
   content: '';
   position: absolute;
   inset: 0;
-  width: 45%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
-  animation: loginCtaSweep 3.4s ease-in-out infinite;
+  width: 42%;
+  transform: translate3d(-160%, 0, 0) skewX(-18deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
+}
+.login-cta-shiny:hover::after {
+  transform: translate3d(310%, 0, 0) skewX(-18deg);
 }
 
 /* Aturan cetak PDF Rapor / Buku Jurnal Bulanan A4 (tetap putih bersih) */

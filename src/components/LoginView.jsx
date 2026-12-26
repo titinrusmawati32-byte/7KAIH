@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Leaf,
   ShieldCheck,
@@ -32,7 +32,103 @@ export default function LoginView({ schoolName, onLogin, externalError = '' }) {
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
+
+  const bannerRef = useRef(null);
+  const tiltRef = useRef({
+    targetRx: 0,
+    targetRy: 0,
+    targetScale: 1,
+    currentRx: 0,
+    currentRy: 0,
+    currentScale: 1,
+    gx: 50,
+    gy: 50,
+    go: 0,
+    rafId: null,
+  });
+
+  useEffect(() => {
+    const state = tiltRef.current;
+    return () => {
+      if (state.rafId) {
+        cancelAnimationFrame(state.rafId);
+        state.rafId = null;
+      }
+    };
+  }, []);
+
+  const startTiltLoop = useCallback(() => {
+    const st = tiltRef.current;
+    if (st.rafId) return;
+
+    const step = () => {
+      const el = bannerRef.current;
+      if (!el) {
+        st.rafId = null;
+        return;
+      }
+
+      st.currentRx += (st.targetRx - st.currentRx) * 0.12;
+      st.currentRy += (st.targetRy - st.currentRy) * 0.12;
+      st.currentScale += (st.targetScale - st.currentScale) * 0.12;
+
+      el.style.setProperty('--rx', `${st.currentRx.toFixed(3)}deg`);
+      el.style.setProperty('--ry', `${st.currentRy.toFixed(3)}deg`);
+      el.style.setProperty('--bs', `${st.currentScale.toFixed(4)}`);
+      el.style.setProperty('--gx', `${st.gx}%`);
+      el.style.setProperty('--gy', `${st.gy}%`);
+      el.style.setProperty('--go', `${st.go}`);
+
+      const remaining =
+        Math.abs(st.targetRx - st.currentRx) +
+        Math.abs(st.targetRy - st.currentRy) +
+        Math.abs(st.targetScale - st.currentScale) * 100;
+
+      if (remaining > 0.015) {
+        st.rafId = requestAnimationFrame(step);
+      } else {
+        st.currentRx = st.targetRx;
+        st.currentRy = st.targetRy;
+        st.currentScale = st.targetScale;
+        el.style.setProperty('--rx', `${st.targetRx.toFixed(3)}deg`);
+        el.style.setProperty('--ry', `${st.targetRy.toFixed(3)}deg`);
+        el.style.setProperty('--bs', `${st.targetScale.toFixed(4)}`);
+        st.rafId = null;
+      }
+    };
+
+    st.rafId = requestAnimationFrame(step);
+  }, []);
+
+  const handleBannerPointerMove = (e) => {
+    if (e.pointerType === 'touch') return;
+    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    const py = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
+    const st = tiltRef.current;
+    st.targetRx = (0.5 - py) * 4.4;
+    st.targetRy = (px - 0.5) * 5.2;
+    st.targetScale = 1.008;
+    st.gx = Math.round(px * 100);
+    st.gy = Math.round(py * 100);
+    st.go = 1;
+    startTiltLoop();
+  };
+
+  const resetBannerTilt = () => {
+    const st = tiltRef.current;
+    st.targetRx = 0;
+    st.targetRy = 0;
+    st.targetScale = 1;
+    st.go = 0;
+    if (bannerRef.current) {
+      bannerRef.current.style.setProperty('--go', '0');
+    }
+    startTiltLoop();
+  };
 
   const visibleError = error || externalError;
 
@@ -59,26 +155,6 @@ export default function LoginView({ schoolName, onLogin, externalError = '' }) {
     setPassword(acc.pin);
   };
 
-  const handleBannerMove = (e) => {
-    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      return;
-    }
-    const rect = e.currentTarget.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width;
-    const py = (e.clientY - rect.top) / rect.height;
-    setTilt({
-      rx: (0.5 - py) * 7,
-      ry: (px - 0.5) * 9,
-      gx: Math.round(px * 100),
-      gy: Math.round(py * 100),
-      active: true,
-    });
-  };
-
-  const resetTilt = () => {
-    setTilt({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
-  };
-
   return (
     <div
       className="min-h-[100dvh] w-full flex flex-col md:items-center md:justify-center md:px-6 md:py-6 relative overflow-x-hidden select-none"
@@ -86,10 +162,10 @@ export default function LoginView({ schoolName, onLogin, externalError = '' }) {
         background: 'linear-gradient(180deg, #0D78D1 0%, #249AE6 45%, #4C9C21 75%, #164C1F 100%)',
       }}
     >
-      {/* Desktop / Tablet Atmospheric Sky Glow Backdrop */}
+      {/* Desktop / Tablet Static Sky Canvas + Lightweight GPU-Composited Halos */}
       <div className="hidden md:block fixed inset-0 login-sky-canvas pointer-events-none" />
-      <div className="hidden md:block fixed -top-24 -left-24 w-96 h-96 rounded-full bg-yellow-200/35 blur-3xl login-orb-drift pointer-events-none" />
-      <div className="hidden md:block fixed -bottom-28 -right-20 w-[28rem] h-[28rem] rounded-full bg-emerald-300/30 blur-3xl login-orb-drift pointer-events-none" />
+      <div className="hidden md:block fixed -top-32 -left-28 w-[34rem] h-[34rem] rounded-full login-halo-a pointer-events-none" />
+      <div className="hidden md:block fixed -bottom-36 -right-24 w-[36rem] h-[36rem] rounded-full login-halo-b pointer-events-none" />
 
       {/* Main Responsive Container */}
       <div className="w-full flex-1 flex flex-col md:flex-none md:max-w-6xl relative z-10">
@@ -106,18 +182,18 @@ export default function LoginView({ schoolName, onLogin, externalError = '' }) {
         </div>
 
         {/* Desktop / Tablet Top Pill Header */}
-        <div className="hidden md:flex items-center justify-between gap-4 mb-5">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/20 backdrop-blur-md border border-white/40 text-white text-xs font-extrabold tracking-wide shadow-sm">
-            <span className="w-2 h-2 rounded-full bg-emerald-300 animate-pulse" />
+        <div className="hidden md:flex items-center justify-between gap-4 mb-5 login-enter-pill">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/22 border border-white/40 text-white text-xs font-extrabold tracking-wide shadow-sm">
+            <span className="w-2 h-2 rounded-full bg-emerald-300" />
             <span>JURNAL 7 KEBIASAAN ANAK INDONESIA HEBAT</span>
           </div>
 
           <div className="flex items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/22 backdrop-blur-md border border-white/40 text-white text-xs font-extrabold shadow-sm max-w-[280px]">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/24 border border-white/40 text-white text-xs font-extrabold shadow-sm max-w-[280px]">
               <Leaf className="w-3.5 h-3.5 text-emerald-200 shrink-0" />
               <span className="truncate">{displaySchool}</span>
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/88 text-[#0F2942] text-xs font-extrabold shadow-sm">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/92 text-[#0F2942] text-xs font-extrabold shadow-sm">
               <ShieldCheck className={`w-3.5 h-3.5 ${cfg.IS_CONNECTED ? 'text-emerald-600' : 'text-amber-600'}`} />
               <span>{cfg.IS_CONNECTED ? 'Terhubung Google Sheets' : 'Mode Preview'}</span>
             </span>
@@ -128,56 +204,62 @@ export default function LoginView({ schoolName, onLogin, externalError = '' }) {
         <div className="flex-1 flex flex-col md:grid md:grid-cols-12 md:gap-7 lg:gap-9 md:items-center">
           {/* LEFT / TOP: BANNER SHOWCASE */}
           <div className="md:col-span-7 relative">
-            {/* Mobile Portrait Banner (2:3 uncropped natural aspect ratio) */}
-            <div className="md:hidden relative shrink-0 bg-[#0D78D1]">
-              <img
-                src="/images/login-banner-portrait.jpg"
-                alt="Poster 7 Kebiasaan Anak Indonesia Hebat"
-                className="w-full h-auto block"
-                decoding="async"
-                fetchPriority="high"
-              />
+            {/* Mobile Portrait Banner (2:3 locked aspect ratio, zero layout jump & zero crop) */}
+            <div className="md:hidden relative shrink-0 bg-[#0D78D1] login-enter-banner">
+              <div className="aspect-[2/3] w-full overflow-hidden">
+                <img
+                  src="/images/login-banner-portrait.jpg"
+                  alt="Poster 7 Kebiasaan Anak Indonesia Hebat"
+                  className="w-full h-full object-contain block"
+                  loading="eager"
+                  decoding="sync"
+                  fetchPriority="high"
+                />
+              </div>
               <div className="h-10 -mt-10 relative z-10 bg-gradient-to-t from-[#246D24] via-[#246D24]/65 to-transparent pointer-events-none" />
             </div>
 
-            {/* Desktop / Tablet Landscape Banner (16:9 + interactive 3D parallax tilt) */}
+            {/* Desktop / Tablet Landscape Banner (16:9 locked ratio + rAF-damped smooth parallax) */}
             <div className="hidden md:block space-y-4">
-              <div
-                onMouseMove={handleBannerMove}
-                onMouseLeave={resetTilt}
-                style={{
-                  transform: `perspective(1100px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) scale(${tilt.active ? 1.012 : 1})`,
-                  transition: tilt.active ? 'transform 0.14s ease-out' : 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)',
-                }}
-                className="rounded-[2rem] overflow-hidden border-[3px] border-white/85 shadow-[0_28px_60px_-15px_rgba(8,47,73,0.45)] relative bg-[#0D78D1] will-change-transform"
-              >
-                <img
-                  src="/images/login-banner-landscape.jpg"
-                  alt="Ilustrasi 7 Kebiasaan Anak Indonesia Hebat"
-                  className="w-full h-auto block"
-                  decoding="async"
-                  fetchPriority="high"
-                />
+              <div className="login-enter-banner">
                 <div
-                  className="absolute inset-0 pointer-events-none transition-opacity duration-300"
-                  style={{
-                    opacity: tilt.active ? 1 : 0,
-                    background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0) 58%)`,
-                  }}
-                />
+                  ref={bannerRef}
+                  onPointerMove={handleBannerPointerMove}
+                  onPointerLeave={resetBannerTilt}
+                  className="login-banner-tilt aspect-[16/9] w-full rounded-[2rem] overflow-hidden border-[3px] border-white/85 shadow-[0_24px_54px_-15px_rgba(8,47,73,0.42)] relative bg-[#0D78D1]"
+                >
+                  <img
+                    src="/images/login-banner-landscape.jpg"
+                    alt="Ilustrasi 7 Kebiasaan Anak Indonesia Hebat"
+                    className="w-full h-full object-contain block"
+                    loading="eager"
+                    decoding="sync"
+                    fetchPriority="high"
+                  />
+                  <div className="login-banner-glare absolute inset-0 pointer-events-none" />
+                </div>
               </div>
 
-              {/* Floating Micro Feature Pills below Desktop Landscape Banner */}
+              {/* Clean Staggered Feature Pills below Desktop Landscape Banner */}
               <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
-                <span className="login-float-a inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/88 backdrop-blur-md border border-white text-xs font-extrabold text-[#0F2942] shadow-md">
+                <span
+                  style={{ animationDelay: '140ms' }}
+                  className="login-enter-pill inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/92 border border-white text-xs font-extrabold text-[#0F2942] shadow-md transition-transform duration-200 hover:-translate-y-0.5"
+                >
                   <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-400" />
                   +2 Bintang / Kebiasaan
                 </span>
-                <span className="login-float-b inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/88 backdrop-blur-md border border-white text-xs font-extrabold text-[#0F2942] shadow-md">
+                <span
+                  style={{ animationDelay: '210ms' }}
+                  className="login-enter-pill inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/92 border border-white text-xs font-extrabold text-[#0F2942] shadow-md transition-transform duration-200 hover:-translate-y-0.5"
+                >
                   <Camera className="w-3.5 h-3.5 text-sky-600" />
                   Foto Gemar Belajar
                 </span>
-                <span className="login-float-a inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/88 backdrop-blur-md border border-white text-xs font-extrabold text-[#0F2942] shadow-md">
+                <span
+                  style={{ animationDelay: '280ms' }}
+                  className="login-enter-pill inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/92 border border-white text-xs font-extrabold text-[#0F2942] shadow-md transition-transform duration-200 hover:-translate-y-0.5"
+                >
                   <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" />
                   Paraf Orang Tua
                 </span>
@@ -186,8 +268,8 @@ export default function LoginView({ schoolName, onLogin, externalError = '' }) {
           </div>
 
           {/* RIGHT / BOTTOM: SINGLE FLOATING FROSTED GLASS LOGIN CARD */}
-          <div className="md:col-span-5 -mt-5 md:mt-0 relative z-20 px-3.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:px-0 md:pb-0 flex-1 md:flex-none flex flex-col justify-end md:block">
-            <div className="rounded-[1.85rem] md:rounded-[2rem] bg-white/92 backdrop-blur-xl border-[1.5px] border-white/95 p-4 sm:p-5 md:p-6 shadow-[0_24px_50px_-12px_rgba(7,36,16,0.52)] md:shadow-[0_28px_60px_-15px_rgba(8,47,73,0.40)] select-text">
+          <div className="md:col-span-5 -mt-5 md:mt-0 relative z-20 px-3.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:px-0 md:pb-0 flex-1 md:flex-none flex flex-col justify-end md:block login-enter-card">
+            <div className="rounded-[1.85rem] md:rounded-[2rem] bg-white/94 md:backdrop-blur-md border-[1.5px] border-white/95 p-4 sm:p-5 md:p-6 shadow-[0_24px_50px_-12px_rgba(7,36,16,0.48)] md:shadow-[0_24px_54px_-15px_rgba(8,47,73,0.34)] select-text">
               {/* Card Header */}
               <div className="flex items-center justify-between gap-3 mb-4">
                 <div className="min-w-0">
@@ -220,7 +302,7 @@ export default function LoginView({ schoolName, onLogin, externalError = '' }) {
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
                       placeholder="Contoh: 1001, guru4a, atau admin"
-                      className="w-full pl-10 pr-4 py-2.5 sm:py-3 rounded-2xl bg-[#F2F8F4] md:bg-[#F0F8FF] border border-[#CDE0D0] md:border-[#C3E0F5] text-sm font-bold text-[#0F2942] placeholder:text-[#7E9686] md:placeholder:text-[#7B9AB5] placeholder:font-medium focus:outline-none focus:bg-white focus:border-[#2E8540] md:focus:border-[#0284C7] focus:ring-4 focus:ring-[#2E8540]/15 md:focus:ring-[#0284C7]/15 transition"
+                      className="w-full pl-10 pr-4 py-2.5 sm:py-3 rounded-2xl bg-[#F2F8F4] md:bg-[#F0F8FF] border border-[#CDE0D0] md:border-[#C3E0F5] text-sm font-bold text-[#0F2942] placeholder:text-[#7E9686] md:placeholder:text-[#7B9AB5] placeholder:font-medium focus:outline-none focus:bg-white focus:border-[#2E8540] md:focus:border-[#0284C7] focus:ring-4 focus:ring-[#2E8540]/15 md:focus:ring-[#0284C7]/15 transition-all duration-200"
                     />
                   </div>
                 </div>
@@ -241,12 +323,12 @@ export default function LoginView({ schoolName, onLogin, externalError = '' }) {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Masukkan PIN atau Password"
-                      className="w-full pl-10 pr-11 py-2.5 sm:py-3 rounded-2xl bg-[#F2F8F4] md:bg-[#F0F8FF] border border-[#CDE0D0] md:border-[#C3E0F5] text-sm font-bold text-[#0F2942] placeholder:text-[#7E9686] md:placeholder:text-[#7B9AB5] placeholder:font-medium focus:outline-none focus:bg-white focus:border-[#2E8540] md:focus:border-[#0284C7] focus:ring-4 focus:ring-[#2E8540]/15 md:focus:ring-[#0284C7]/15 transition"
+                      className="w-full pl-10 pr-11 py-2.5 sm:py-3 rounded-2xl bg-[#F2F8F4] md:bg-[#F0F8FF] border border-[#CDE0D0] md:border-[#C3E0F5] text-sm font-bold text-[#0F2942] placeholder:text-[#7E9686] md:placeholder:text-[#7B9AB5] placeholder:font-medium focus:outline-none focus:bg-white focus:border-[#2E8540] md:focus:border-[#0284C7] focus:ring-4 focus:ring-[#2E8540]/15 md:focus:ring-[#0284C7]/15 transition-all duration-200"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPass((v) => !v)}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-xl text-[#5A7A68] md:text-[#0284C7] hover:bg-black/5 cursor-pointer transition"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-xl text-[#5A7A68] md:text-[#0284C7] hover:bg-black/5 cursor-pointer transition-colors duration-150"
                       aria-label={showPass ? 'Sembunyikan password' : 'Lihat password'}
                     >
                       {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -257,7 +339,7 @@ export default function LoginView({ schoolName, onLogin, externalError = '' }) {
                 {visibleError && (
                   <div
                     role="alert"
-                    className="p-3 rounded-2xl bg-[#FEF2F2] border border-[#FECACA] text-xs font-bold text-[#B91C1C]"
+                    className="login-error-reveal p-3 rounded-2xl bg-[#FEF2F2] border border-[#FECACA] text-xs font-bold text-[#B91C1C]"
                   >
                     {visibleError}
                   </div>
@@ -266,7 +348,7 @@ export default function LoginView({ schoolName, onLogin, externalError = '' }) {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="login-cta-shiny w-full py-3 sm:py-3.5 px-6 rounded-2xl bg-gradient-to-r from-[#5BB22C] via-[#2E8540] to-[#0EA5E9] hover:brightness-105 text-white font-black text-sm tracking-wide shadow-[0_12px_26px_-8px_rgba(46,133,64,0.55)] flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-60 cursor-pointer"
+                  className="login-cta-shiny w-full py-3 sm:py-3.5 px-6 rounded-2xl bg-gradient-to-r from-[#5BB22C] via-[#2E8540] to-[#0EA5E9] hover:brightness-105 text-white font-black text-sm tracking-wide shadow-[0_12px_26px_-8px_rgba(46,133,64,0.5)] flex items-center justify-center gap-2 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.985] disabled:opacity-60 cursor-pointer"
                 >
                   {loading ? (
                     <>
@@ -298,7 +380,7 @@ export default function LoginView({ schoolName, onLogin, externalError = '' }) {
                         key={acc.username}
                         type="button"
                         onClick={() => fillDemo(acc)}
-                        className={`px-2.5 py-2 rounded-2xl border text-left transition-colors cursor-pointer ${acc.color}`}
+                        className={`px-2.5 py-2 rounded-2xl border text-left transition-colors duration-150 cursor-pointer ${acc.color}`}
                       >
                         <p className="text-[11px] font-extrabold leading-tight truncate">{acc.role}</p>
                         <p className="text-[10px] opacity-80 font-mono mt-0.5 truncate">
