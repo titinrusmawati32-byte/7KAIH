@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import {
   Home,
   BookOpenCheck,
@@ -75,6 +75,14 @@ export default function App() {
   const [publicSchoolName, setPublicSchoolName] = useState(initialCache?.settings?.nama_sekolah || '');
   const [bootLoading, setBootLoading] = useState(Boolean(session && !initialCache));
   const [refreshing, setRefreshing] = useState(false);
+  const [loginError, setLoginError] = useState('');
+  const isLoggingInRef = useRef(false);
+  const [loadingState, setLoadingState] = useState({
+    active: false,
+    progress: 20,
+    message: 'Menyiapkan aplikasi...',
+    user: null,
+  });
 
   const [data, setData] = useState(
     initialCache || {
@@ -103,10 +111,26 @@ export default function App() {
     return () => clearTimeout(t);
   }, [toast]);
 
-  const loadBootstrap = useCallback(async (isRefresh = false) => {
-    if (isRefresh) setRefreshing(true);
-    else setBootLoading(true);
+  const loadBootstrap = useCallback(async (isRefresh = false, skipGlobalLoading = false) => {
+    if (isRefresh) {
+      setRefreshing(true);
+    } else if (!skipGlobalLoading) {
+      setBootLoading(true);
+      setLoadingState((prev) => ({
+        ...prev,
+        active: true,
+        progress: 30,
+        message: 'Menghubungkan ke database sekolah...',
+      }));
+    }
     try {
+      if (!isRefresh && !skipGlobalLoading) {
+        setLoadingState((prev) => ({
+          ...prev,
+          progress: 65,
+          message: 'Sinkronisasi data jurnal, kelas & bintang...',
+        }));
+      }
       const res = await apiRequest('getBootstrap');
       const nextData = {
         user: res.user,
@@ -127,6 +151,15 @@ export default function App() {
         const nav = NAV_BY_ROLE[res.user.role] || [];
         return nav.some((n) => n.id === prev) ? prev : nav[0]?.id || '';
       });
+      if (!isRefresh && !skipGlobalLoading) {
+        setLoadingState({
+          active: true,
+          progress: 100,
+          message: 'Siap! Membuka Beranda...',
+          user: res.user,
+        });
+        await new Promise((r) => setTimeout(r, 260));
+      }
     } catch (err) {
       showToast(err.message || 'Sesi berakhir. Silakan login ulang.', 'error');
       clearSession();
@@ -135,6 +168,7 @@ export default function App() {
     } finally {
       setBootLoading(false);
       setRefreshing(false);
+      setLoadingState((prev) => ({ ...prev, active: false }));
     }
   }, [showToast]);
 
@@ -148,25 +182,86 @@ export default function App() {
         .catch(() => {});
       return;
     }
+    // Jika sedang menjalankan alur login terpadu, biarkan handleLogin yang mengontrol stage
+    if (isLoggingInRef.current) return;
+
     const cached = getCachedBootstrap(session?.user?.user_id);
     if (cached) {
       setData(cached);
       setBootLoading(false);
-      loadBootstrap(true);
+      loadBootstrap(true, true);
     } else {
-      loadBootstrap(false);
+      loadBootstrap(false, false);
     }
   }, [session?.token, session?.user?.user_id, loadBootstrap]);
 
   const handleLogin = async (username, password) => {
-    const res = await apiRequest('login', { username, password });
-    const nextSession = { token: res.token, user: res.user };
-    saveSession(nextSession);
-    setSession(nextSession);
-    if (res.settings?.nama_sekolah) setPublicSchoolName(res.settings.nama_sekolah);
-    const defaultNav = NAV_BY_ROLE[res.user.role]?.[0]?.id || 'beranda';
-    setActiveTab(defaultNav);
-    showToast(`Selamat datang, ${res.user.nama_lengkap}!`, 'success');
+    isLoggingInRef.current = true;
+    setLoginError('');
+    setLoadingState({
+      active: true,
+      progress: 18,
+      message: 'Memverifikasi akun & PIN...',
+      user: { username },
+    });
+    try {
+      const res = await apiRequest('login', { username, password });
+      const nextSession = { token: res.token, user: res.user };
+      saveSession(nextSession);
+      if (res.settings?.nama_sekolah) setPublicSchoolName(res.settings.nama_sekolah);
+
+      setLoadingState({
+        active: true,
+        progress: 52,
+        message: 'Login berhasil, menyiapkan profil...',
+        user: res.user,
+      });
+
+      setSession(nextSession);
+      setLoadingState({
+        active: true,
+        progress: 78,
+        message: 'Sinkronisasi database jurnal & bintang...',
+        user: res.user,
+      });
+
+      const bootRes = await apiRequest('getBootstrap');
+      const nextData = {
+        user: bootRes.user,
+        settings: bootRes.settings,
+        kelas: bootRes.kelas || [],
+        users: bootRes.users || [],
+        students: bootRes.students || [],
+        journals: bootRes.journals || [],
+        apresiasi: bootRes.apresiasi || [],
+        waliKelas: bootRes.waliKelas || '',
+      };
+      setData(nextData);
+      if (bootRes.user?.user_id) setCachedBootstrap(bootRes.user.user_id, nextData);
+      if (bootRes.settings?.nama_sekolah) setPublicSchoolName(bootRes.settings.nama_sekolah);
+
+      const defaultNav = NAV_BY_ROLE[bootRes.user.role]?.[0]?.id || 'beranda';
+      setActiveTab(defaultNav);
+
+      setLoadingState({
+        active: true,
+        progress: 100,
+        message: 'Beranda siap dibuka!',
+        user: bootRes.user,
+      });
+      await new Promise((r) => setTimeout(r, 320));
+      setLoadingState((prev) => ({ ...prev, active: false }));
+      isLoggingInRef.current = false;
+      showToast(`Selamat datang, ${bootRes.user.nama_lengkap}!`, 'success');
+    } catch (err) {
+      isLoggingInRef.current = false;
+      clearSession();
+      setSession(null);
+      setLoadingState((prev) => ({ ...prev, active: false }));
+      const msg = err.message || 'Gagal masuk. Periksa kembali akun Anda.';
+      setLoginError(msg);
+      throw err;
+    }
   };
 
   const handleLogout = async () => {
@@ -262,17 +357,36 @@ export default function App() {
     showToast('Data preview direset ke kondisi awal.', 'info');
   };
 
+  if (loadingState.active) {
+    return (
+      <PosterLoadingScreen
+        progress={loadingState.progress}
+        message={loadingState.message}
+        user={loadingState.user || session?.user}
+        schoolName={data.settings?.nama_sekolah || publicSchoolName || 'SD Negeri Harapan Nusantara'}
+        tahunAjaran={data.settings?.tahun_ajaran}
+      />
+    );
+  }
+
   if (!session) {
     return (
       <>
-        <LoginView schoolName={publicSchoolName} onLogin={handleLogin} />
+        <LoginView schoolName={publicSchoolName} onLogin={handleLogin} externalError={loginError} />
         <Toast toast={toast} onClose={() => setToast(null)} />
       </>
     );
   }
 
   if (bootLoading || !data.user) {
-    return <PosterLoadingScreen message="Menyiapkan Jurnal 7 Kebiasaan..." />;
+    return (
+      <PosterLoadingScreen
+        progress={loadingState.progress || 55}
+        message={loadingState.message || 'Menyiapkan Jurnal 7 Kebiasaan...'}
+        user={session?.user}
+        schoolName={publicSchoolName || 'SD Negeri Harapan Nusantara'}
+      />
+    );
   }
 
   const navItems = NAV_BY_ROLE[data.user.role] || [];
@@ -447,7 +561,18 @@ export default function App() {
         onRefresh={() => loadBootstrap(true)}
         refreshing={refreshing}
       >
-        <Suspense fallback={<PosterLoadingScreen compact message="Membuka halaman..." />}>
+        <Suspense
+          fallback={
+            <PosterLoadingScreen
+              compact
+              progress={88}
+              message="Membuka halaman..."
+              user={data.user}
+              schoolName={data.settings?.nama_sekolah || publicSchoolName}
+              tahunAjaran={data.settings?.tahun_ajaran}
+            />
+          }
+        >
           {renderContent()}
         </Suspense>
       </AppShell>

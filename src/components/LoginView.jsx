@@ -9,13 +9,14 @@ const DEMO_ACCOUNTS = [
   { role: 'Admin / Kepsek', username: 'admin', pin: 'admin2026', color: 'bg-[#F2ECFA] border-[#D8C9EE] text-[#553A84] hover:bg-[#E7DDF6]' },
 ];
 
-export default function LoginView({ schoolName, onLogin }) {
+export default function LoginView({ schoolName, onLogin, externalError = '' }) {
   const cfg = getAppConfig();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const visibleError = error || externalError;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -153,9 +154,9 @@ export default function LoginView({ schoolName, onLogin }) {
                 </div>
               </div>
 
-              {error && (
+              {visibleError && (
                 <div className="p-3 rounded-2xl bg-[#FDF0EE] border border-[#F0C7C0] text-xs font-bold text-[#A03B2E]">
-                  {error}
+                  {visibleError}
                 </div>
               )}
 
